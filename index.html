@@ -1,0 +1,4110 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Rani Cosmetic - POS & Pencatatan Penjualan Kosmetik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Sembunyikan scrollbar pada filter horizontal agar bersih di HP */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .animate-slide-up {
+        animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-rose-50/60 text-slate-800 font-sans antialiased selection:bg-rose-200 selection:text-rose-900"
+  >
+    <!-- Container Utama Bergaya Mobile App -->
+    <div
+      class="max-w-md mx-auto min-h-screen bg-white shadow-2xl shadow-rose-950/5 relative flex flex-col pb-32"
+    >
+      <!-- Header Atas Estetik Kosmetik -->
+      <header
+        class="bg-gradient-to-br from-rose-500 via-pink-600 to-rose-600 text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-lg shadow-rose-500/20 sticky top-0 z-20"
+      >
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div
+              class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-md border border-white/25 shadow-inner"
+            >
+              <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1
+                  id="header-store-title"
+                  class="text-lg font-extrabold tracking-tight leading-tight"
+                >
+                  Rani Cosmetic
+                </h1>
+                <span
+                  class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-rose-50"
+                  >Beauty POS</span
+                >
+              </div>
+              <p id="header-subtitle" class="text-xs text-rose-100 mt-0.5">
+                Kasir & Pencatatan Produk Terjual
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="openSettingsModal()"
+            class="p-2.5 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 transition border border-white/15"
+            title="Pengaturan & Backup"
+          >
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-white"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast / Notifikasi Melayang -->
+      <div
+        id="toast-container"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none flex flex-col gap-2"
+      ></div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: KASIR / JUAL (INPUT PENJUALAN CEPAT)              -->
+      <!-- ======================================================== -->
+      <main id="tab-pos" class="flex-1 px-4 pt-4">
+        <!-- Pencarian Produk Real-Time -->
+        <div class="relative mb-3">
+          <i
+            data-lucide="search"
+            class="w-4 h-4 text-rose-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+          ></i>
+          <input
+            type="text"
+            id="pos-search"
+            placeholder="Cari produk, merek, atau shade..."
+            class="w-full pl-10 pr-9 py-2.5 bg-rose-50/50 border border-rose-200/80 rounded-2xl text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition"
+          />
+          <button
+            id="pos-clear-search"
+            onclick="clearPosSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600"
+          >
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Filter Kategori Khusus Kosmetik -->
+        <div
+          id="pos-categories"
+          class="flex items-center gap-2 overflow-x-auto pb-3 mb-2 no-scrollbar"
+        >
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Info Jumlah Produk Ditampilkan -->
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <span
+            id="pos-count-label"
+            class="text-xs font-semibold text-slate-500"
+            >Menampilkan semua produk</span
+          >
+          <span class="text-[11px] text-rose-600 font-medium"
+            >Tap + untuk masuk keranjang</span
+          >
+        </div>
+
+        <!-- Grid Kartu Produk POS (2 Kolom Mobile-First) -->
+        <div id="pos-product-grid" class="grid grid-cols-2 gap-3 pb-8">
+          <!-- Kartu produk dirender via JS -->
+        </div>
+      </main>
+
+      <!-- ======================================================== -->
+      <!-- TAB 2: KATALOG PRODUK (MANAJEMEN BARANG & STOK)          -->
+      <!-- ======================================================== -->
+      <section id="tab-catalog" class="hidden flex-1 px-4 pt-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Katalog Kosmetik</h2>
+            <p class="text-xs text-slate-500">
+              Kelola harga modal, jual & stok barang
+            </p>
+          </div>
+          <button
+            onclick="openProductModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-rose-600/20 transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Produk Baru</span>
+          </button>
+        </div>
+
+        <!-- Pencarian & Filter Stok Katalog -->
+        <div class="flex gap-2 mb-3">
+          <div class="relative flex-1">
+            <i
+              data-lucide="search"
+              class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+            ></i>
+            <input
+              type="text"
+              id="cat-search"
+              placeholder="Cari di katalog..."
+              class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+          </div>
+          <button
+            id="cat-low-filter"
+            onclick="toggleCatalogLowFilter()"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition"
+          >
+            <i
+              data-lucide="alert-triangle"
+              class="w-3.5 h-3.5 text-amber-500"
+            ></i>
+            <span>Menipis (<span id="cat-low-count">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Daftar Kartu Manajemen Produk -->
+        <div id="catalog-list" class="space-y-3 pb-6">
+          <!-- Diisi via JS -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 3: LAPORAN PENJUALAN & RIWAYAT TRANSAKSI             -->
+      <!-- ======================================================== -->
+      <section id="tab-reports" class="hidden flex-1 px-4 pt-4">
+        <!-- Toggle Periode Laporan (Hari Ini vs Semua Waktu) -->
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-800">Laporan Penjualan</h2>
+          <div
+            class="inline-flex p-1 bg-rose-50 rounded-xl border border-rose-100"
+          >
+            <button
+              onclick="setReportPeriod('today')"
+              id="period-today"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-xs transition"
+            >
+              Hari Ini
+            </button>
+            <button
+              onclick="setReportPeriod('all')"
+              id="period-all"
+              class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 transition"
+            >
+              Semua
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Metrik Performa -->
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <div
+            class="bg-gradient-to-br from-rose-500 to-pink-600 text-white p-3.5 rounded-2xl shadow-sm"
+          >
+            <div
+              class="flex items-center gap-1.5 text-rose-100 text-[11px] font-medium mb-1"
+            >
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              <span>Total Omzet</span>
+            </div>
+            <p id="rep-revenue" class="text-lg font-extrabold tracking-tight">
+              Rp 0
+            </p>
+          </div>
+
+          <div
+            class="bg-emerald-50 border border-emerald-200/70 p-3.5 rounded-2xl"
+          >
+            <div
+              class="flex items-center gap-1.5 text-emerald-700 text-[11px] font-semibold mb-1"
+            >
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              <span>Profit Bersih</span>
+            </div>
+            <p
+              id="rep-profit"
+              class="text-lg font-extrabold text-emerald-700 tracking-tight"
+            >
+              Rp 0
+            </p>
+          </div>
+
+          <div
+            class="bg-slate-50 border border-slate-200/80 p-3 rounded-2xl flex items-center justify-between"
+          >
+            <div>
+              <p class="text-[11px] text-slate-500 font-medium">
+                Produk Terjual
+              </p>
+              <p
+                id="rep-items-sold"
+                class="text-base font-extrabold text-slate-800 mt-0.5"
+              >
+                0 pcs
+              </p>
+            </div>
+            <div class="p-2 bg-rose-100 text-rose-600 rounded-xl">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </div>
+          </div>
+
+          <div
+            class="bg-slate-50 border border-slate-200/80 p-3 rounded-2xl flex items-center justify-between"
+          >
+            <div>
+              <p class="text-[11px] text-slate-500 font-medium">Transaksi</p>
+              <p
+                id="rep-tx-count"
+                class="text-base font-extrabold text-slate-800 mt-0.5"
+              >
+                0 struk
+              </p>
+            </div>
+            <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Produk Terlaris (Best Seller) -->
+        <div
+          class="bg-rose-50/50 border border-rose-100 rounded-2xl p-3.5 mb-4"
+        >
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4 text-rose-600"></i>
+              <h3 class="text-xs font-bold text-slate-800">
+                Produk Terlaris (Best Seller)
+              </h3>
+            </div>
+            <button
+              onclick="exportSalesCSV()"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 bg-white px-2.5 py-1 rounded-lg border border-rose-200 shadow-2xs"
+            >
+              <i data-lucide="download" class="w-3 h-3"></i>
+              <span>Ekspor CSV</span>
+            </button>
+          </div>
+          <div id="best-seller-list" class="space-y-2">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Riwayat Transaksi Penjualan -->
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Riwayat Transaksi
+          </h3>
+          <span id="rep-history-subtitle" class="text-[11px] text-slate-400"
+            >Ketuk struk untuk detail</span
+          >
+        </div>
+        <div id="sales-history-list" class="space-y-2.5 pb-6">
+          <!-- Diisi via JS -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- FLOATING CART BAR (MUNCUL SAAT KERANJANG TERISI DI TAB 1)-->
+      <!-- ======================================================== -->
+      <div
+        id="floating-cart-bar"
+        class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[92%] max-w-[410px] z-30"
+      >
+        <button
+          onclick="openCartModal()"
+          class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white p-3.5 rounded-2xl shadow-xl shadow-slate-900/25 flex items-center justify-between border border-slate-700/80 transition"
+        >
+          <div class="flex items-center gap-3">
+            <div class="relative bg-rose-500 p-2 rounded-xl">
+              <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
+              <span
+                id="cart-badge-count"
+                class="absolute -top-1.5 -right-1.5 bg-white text-rose-600 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow"
+                >0</span
+              >
+            </div>
+            <div class="text-left">
+              <p class="text-[11px] text-slate-300 font-medium">
+                Keranjang Belanja
+              </p>
+              <p id="cart-bar-total" class="text-sm font-extrabold text-white">
+                Rp 0
+              </p>
+            </div>
+          </div>
+          <div
+            class="flex items-center gap-1.5 bg-rose-500 px-3.5 py-2 rounded-xl text-xs font-bold"
+          >
+            <span>Checkout</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- BOTTOM NAVIGATION BAR (3 TAB UTAMA)                      -->
+      <!-- ======================================================== -->
+      <nav
+        class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-rose-100 px-4 py-2 grid grid-cols-3 z-30 shadow-[0_-4px_20px_rgba(244,63,94,0.06)]"
+      >
+        <button
+          onclick="switchTab('pos')"
+          id="nav-pos"
+          class="flex flex-col items-center justify-center gap-1 py-1 text-rose-600 transition"
+        >
+          <i data-lucide="store" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">Kasir / Jual</span>
+        </button>
+
+        <button
+          onclick="switchTab('catalog')"
+          id="nav-catalog"
+          class="flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-rose-500 transition relative"
+        >
+          <i data-lucide="package" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium">Katalog Produk</span>
+          <span
+            id="nav-low-dot"
+            class="hidden absolute top-1 right-7 w-2 h-2 rounded-full bg-amber-500"
+          ></span>
+        </button>
+
+        <button
+          onclick="switchTab('reports')"
+          id="nav-reports"
+          class="flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-rose-500 transition"
+        >
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium">Laporan</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 1: DRAWER KERANJANG & CHECKOUT PEMBAYARAN          -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-cart"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] flex flex-col animate-slide-up"
+      >
+        <!-- Header Modal Keranjang -->
+        <div
+          class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <div class="p-2 bg-rose-100 text-rose-600 rounded-xl">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Detail Pesanan</h3>
+              <p id="modal-cart-subtitle" class="text-[11px] text-slate-500">
+                0 item dipilih
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              onclick="clearCart()"
+              class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition"
+            >
+              Kosongkan
+            </button>
+            <button
+              onclick="closeModal('modal-cart')"
+              class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Item di Keranjang (Scrollable) -->
+        <div
+          id="cart-items-list"
+          class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3"
+        >
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Form Pembayaran, Diskon & Kembalian -->
+        <div class="border-t border-slate-100 pt-3 space-y-3 shrink-0">
+          <!-- Input Diskon Opsional -->
+          <div
+            class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70"
+          >
+            <span class="text-xs font-semibold text-slate-600"
+              >Diskon Opsional</span
+            >
+            <div class="flex items-center gap-1.5">
+              <select
+                id="discount-type"
+                onchange="recalculateCart()"
+                class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 focus:outline-none"
+              >
+                <option value="rp">Rp</option>
+                <option value="percent">%</option>
+              </select>
+              <input
+                type="number"
+                id="discount-value"
+                min="0"
+                value="0"
+                oninput="recalculateCart()"
+                placeholder="0"
+                class="w-24 px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+            </div>
+          </div>
+
+          <!-- Pilihan Metode Pembayaran -->
+          <div>
+            <label
+              class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5"
+              >Metode Pembayaran</label
+            >
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="Tunai"
+                  class="peer sr-only"
+                  checked
+                  onchange="toggleCashInput()"
+                />
+                <div
+                  class="py-2 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition flex items-center justify-center gap-1"
+                >
+                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                  <span>Tunai</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="QRIS"
+                  class="peer sr-only"
+                  onchange="toggleCashInput()"
+                />
+                <div
+                  class="py-2 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition flex items-center justify-center gap-1"
+                >
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                  <span>QRIS</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="Transfer"
+                  class="peer sr-only"
+                  onchange="toggleCashInput()"
+                />
+                <div
+                  class="py-2 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition flex items-center justify-center gap-1"
+                >
+                  <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                  <span>Transfer</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Input Uang Tunai & Kembalian (Khusus Tunai) -->
+          <div
+            id="cash-payment-box"
+            class="bg-rose-50/70 p-3 rounded-2xl border border-rose-200/70 space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-700"
+                >Uang Diterima</label
+              >
+              <div class="relative w-36">
+                <span
+                  class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400"
+                  >Rp</span
+                >
+                <input
+                  type="number"
+                  id="cash-received"
+                  min="0"
+                  oninput="recalculateCart()"
+                  placeholder="0"
+                  class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-rose-200 rounded-xl text-sm font-extrabold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                />
+              </div>
+            </div>
+            <!-- Tombol Nominal Cepat -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onclick="setExactCash()"
+                class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-[11px] font-bold text-rose-600 hover:bg-rose-100 whitespace-nowrap"
+              >
+                Uang Pas
+              </button>
+              <button
+                type="button"
+                onclick="setCashAmount(50000)"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap"
+              >
+                50.000
+              </button>
+              <button
+                type="button"
+                onclick="setCashAmount(100000)"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap"
+              >
+                100.000
+              </button>
+              <button
+                type="button"
+                onclick="setCashAmount(200000)"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap"
+              >
+                200.000
+              </button>
+            </div>
+            <div
+              class="flex items-center justify-between pt-1 border-t border-rose-200/50"
+            >
+              <span class="text-xs font-semibold text-slate-600"
+                >Kembalian</span
+              >
+              <span
+                id="cash-change"
+                class="text-sm font-extrabold text-emerald-600"
+                >Rp 0</span
+              >
+            </div>
+          </div>
+
+          <!-- Rincian Total Akhir -->
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Subtotal</span>
+              <span id="summary-subtotal" class="font-semibold">Rp 0</span>
+            </div>
+            <div
+              id="summary-discount-row"
+              class="hidden justify-between text-rose-600"
+            >
+              <span>Diskon</span>
+              <span id="summary-discount" class="font-semibold">- Rp 0</span>
+            </div>
+            <div
+              class="flex justify-between items-center pt-1.5 border-t border-slate-100"
+            >
+              <span class="text-sm font-bold text-slate-800">Total Bayar</span>
+              <span
+                id="summary-total"
+                class="text-lg font-extrabold text-rose-600"
+                >Rp 0</span
+              >
+            </div>
+          </div>
+
+          <!-- Tombol Selesaikan Transaksi -->
+          <button
+            onclick="completeCheckout()"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <span>Selesaikan Transaksi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 2: STRUK DIGITAL & BAGIKAN WHATSAPP                -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-receipt"
+      class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up"
+      >
+        <!-- Header Sukses -->
+        <div class="text-center mb-4">
+          <div
+            class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2"
+          >
+            <i data-lucide="check" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-800">
+            Transaksi Berhasil!
+          </h3>
+          <p class="text-xs text-slate-500">Stok produk otomatis diperbarui</p>
+        </div>
+
+        <!-- Kertas Struk Digital -->
+        <div
+          id="receipt-content"
+          class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 font-mono text-xs text-slate-700 space-y-2.5 mb-4"
+        >
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Tombol Aksi Struk -->
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <button
+            onclick="copyReceiptText()"
+            class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Salin Struk</span>
+          </button>
+          <button
+            onclick="shareReceiptWhatsApp()"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Kirim WA</span>
+          </button>
+        </div>
+        <button
+          onclick="closeModal('modal-receipt')"
+          class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+        >
+          Tutup & Transaksi Baru
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 3: TAMBAH / EDIT PRODUK KOSMETIK                   -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-product"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] flex flex-col animate-slide-up"
+      >
+        <div
+          class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <div class="p-2 bg-rose-100 text-rose-600 rounded-xl">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <h3
+              id="modal-product-title"
+              class="text-base font-bold text-slate-800"
+            >
+              Tambah Produk Kosmetik
+            </h3>
+          </div>
+          <button
+            onclick="closeModal('modal-product')"
+            class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form
+          id="product-form"
+          onsubmit="handleSaveProduct(event)"
+          class="space-y-3.5 overflow-y-auto pr-1 flex-1"
+        >
+          <input type="hidden" id="prod-id" />
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Nama Produk <span class="text-rose-500">*</span></label
+            >
+            <input
+              type="text"
+              id="prod-name"
+              required
+              placeholder="Contoh: Superstay Vinyl Ink"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Brand / Merek</label
+              >
+              <input
+                type="text"
+                id="prod-brand"
+                placeholder="Contoh: Maybelline"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Kategori <span class="text-rose-500">*</span></label
+              >
+              <select
+                id="prod-category"
+                required
+                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+              >
+                <option value="Skincare">Skincare</option>
+                <option value="Makeup">Makeup</option>
+                <option value="Lip & Eye">Lip & Eye</option>
+                <option value="Body & Hair">Body & Hair</option>
+                <option value="Parfum">Parfum</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Harga Modal (Beli) <span class="text-rose-500">*</span></label
+              >
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400"
+                  >Rp</span
+                >
+                <input
+                  type="number"
+                  id="prod-cost"
+                  min="0"
+                  required
+                  placeholder="0"
+                  class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Harga Jual <span class="text-rose-500">*</span></label
+              >
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400"
+                  >Rp</span
+                >
+                <input
+                  type="number"
+                  id="prod-price"
+                  min="0"
+                  required
+                  placeholder="0"
+                  class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-rose-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Shade / Varian Builder -->
+          <div
+            class="bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3 space-y-2.5"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">
+                  Daftar Shade / Varian <span class="text-rose-500">*</span>
+                </h4>
+                <p class="text-[11px] text-slate-500">
+                  Total Stok:
+                  <span
+                    id="form-total-stock"
+                    class="font-extrabold text-rose-600"
+                    >0</span
+                  >
+                  pcs
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="addShadeRow()"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-2xs active:scale-95 transition"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah Shade</span>
+              </button>
+            </div>
+
+            <!-- Preset Swatch Warna Kosmetik Cepat -->
+            <div
+              class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+            >
+              <span class="text-[10px] font-semibold text-slate-400 shrink-0"
+                >Preset:</span
+              >
+              <button
+                type="button"
+                onclick="applyPresetColor('#d9777f')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #d9777f"
+                title="Rose Nude"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#b8324f')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #b8324f"
+                title="Berry Crimson"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#e08a79')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #e08a79"
+                title="Peachy Coral"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#9e473b')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #9e473b"
+                title="Terracotta Brick"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#e6be9a')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #e6be9a"
+                title="Light Ivory"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#cfa074')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #cfa074"
+                title="Natural Beige"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#a6754c')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #a6754c"
+                title="Warm Tan"
+              ></button>
+              <button
+                type="button"
+                onclick="applyPresetColor('#4a3728')"
+                class="w-4 h-4 rounded-full border border-white shadow-xs shrink-0"
+                style="background: #4a3728"
+                title="Dark Espresso"
+              ></button>
+            </div>
+
+            <div id="shade-rows-container" class="space-y-2">
+              <!-- Baris shade dirender via JS -->
+            </div>
+          </div>
+
+          <div class="pt-1 flex gap-2.5 shrink-0">
+            <button
+              type="button"
+              onclick="closeModal('modal-product')"
+              class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow-md shadow-rose-600/20"
+            >
+              Simpan Produk
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 3B: BOTTOM SHEET PILIH SHADE DI KASIR (POS)        -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-select-shade"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col animate-slide-up"
+      >
+        <div
+          class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100 shrink-0"
+        >
+          <div>
+            <span
+              id="shade-modal-category"
+              class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md"
+              >Makeup</span
+            >
+            <h3
+              id="shade-modal-title"
+              class="text-base font-extrabold text-slate-800 mt-1"
+            >
+              Nama Produk
+            </h3>
+            <p
+              id="shade-modal-price"
+              class="text-xs font-bold text-rose-600 mt-0.5"
+            >
+              Rp 0
+            </p>
+          </div>
+          <button
+            onclick="closeModal('modal-select-shade')"
+            class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <p class="text-[11px] font-semibold text-slate-500 mb-2">
+          Pilih shade yang ingin dibeli:
+        </p>
+
+        <div
+          id="shade-selector-list"
+          class="flex-1 overflow-y-auto space-y-2 pr-1 mb-3"
+        >
+          <!-- Daftar pilihan shade dirender via JS -->
+        </div>
+
+        <button
+          onclick="closeModal('modal-select-shade')"
+          class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition shrink-0"
+        >
+          Selesai Pilih Shade
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 4: PENGATURAN, BACKUP & RESET DATA                 -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-settings"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
+    >
+      <div
+        class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up"
+      >
+        <div
+          class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100"
+        >
+          <h3 class="text-base font-bold text-slate-800">
+            Pengaturan Toko & Data
+          </h3>
+          <button
+            onclick="closeModal('modal-settings')"
+            class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Nama Toko -->
+          <div class="bg-rose-50/60 p-3.5 rounded-2xl border border-rose-100">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5"
+              >Nama Toko Kosmetik (Tampil di Struk)</label
+            >
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="setting-store-name"
+                placeholder="Contoh: Rani Cosmetic"
+                class="flex-1 px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+              <button
+                onclick="saveStoreName()"
+                class="px-3.5 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700"
+              >
+                Simpan
+              </button>
+            </div>
+          </div>
+
+          <button
+            onclick="exportSalesCSV()"
+            class="w-full flex items-center justify-between p-3.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-2xl transition"
+          >
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-semibold text-slate-800">
+                  Ekspor Laporan Penjualan (CSV)
+                </p>
+                <p class="text-xs text-slate-500">
+                  Unduh rekap transaksi ke Excel
+                </p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button
+            onclick="confirmAction('reset')"
+            class="w-full flex items-center justify-between p-3.5 bg-white border border-slate-200 hover:bg-amber-50/50 rounded-2xl transition"
+          >
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-amber-100 text-amber-600 rounded-xl">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-semibold text-slate-800">
+                  Muat Katalog Lengkap (52 Produk)
+                </p>
+                <p class="text-xs text-slate-500">
+                  Isi ulang katalog kosmetik & harga pasaran
+                </p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button
+            onclick="confirmAction('clear')"
+            class="w-full flex items-center justify-between p-3.5 bg-white border border-rose-200 hover:bg-rose-50 rounded-2xl transition"
+          >
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-rose-100 text-rose-600 rounded-xl">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-semibold text-rose-600">
+                  Hapus Semua Riwayat Penjualan
+                </p>
+                <p class="text-xs text-slate-500">
+                  Kosongkan laporan & mulai dari nol
+                </p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL 5: DIALOG KONFIRMASI KUSTOM (PENGGANTI ALERT)      -->
+    <!-- ======================================================== -->
+    <div
+      id="modal-confirm"
+      class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center"
+      >
+        <div
+          class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3"
+        >
+          <i data-lucide="alert-circle" class="w-6 h-6"></i>
+        </div>
+        <h4 id="confirm-title" class="text-base font-bold text-slate-800 mb-1">
+          Konfirmasi
+        </h4>
+        <p
+          id="confirm-message"
+          class="text-xs text-slate-500 mb-5 leading-relaxed"
+        >
+          Apakah Anda yakin?
+        </p>
+        <div class="flex gap-2.5">
+          <button
+            onclick="closeModal('modal-confirm')"
+            class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            id="confirm-yes-btn"
+            class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-sm"
+          >
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- LOGIKA JAVASCRIPT GLOWKASIR POS                          -->
+    <!-- ======================================================== -->
+    <script>
+      // Kunci LocalStorage (versi v3 mendukung katalog lengkap 52 produk multi-shade)
+      const KEY_PRODUCTS = "glowkasir_products_v3";
+      const KEY_SALES = "glowkasir_sales_v3";
+      const KEY_STORE_NAME = "glowkasir_store_name_v1";
+
+      const CATEGORIES = [
+        "Semua",
+        "Skincare",
+        "Makeup",
+        "Lip & Eye",
+        "Body & Hair",
+        "Parfum",
+      ];
+
+      // State Global Aplikasi
+      let products = [];
+      let sales = [];
+      let cart = [];
+      let storeName = "Rani Cosmetic";
+      let activeTab = "pos";
+      let posCategory = "Semua";
+      let posSearch = "";
+      let catSearch = "";
+      let catOnlyLow = false;
+      let reportPeriod = "today";
+      let currentReceiptText = "";
+      let activeShadeModalProductId = null;
+      let lastFocusedShadeColorInput = null;
+
+      // 52 Produk Kosmetik & Perawatan Tubuh Populer di Indonesia dengan Multi-Shade & Harga Pasaran Realistis
+      const sampleProducts = [
+        // ================= 1. SKINCARE (16 PRODUK) =================
+        {
+          id: "prd-sk1",
+          brand: "Senka",
+          name: "Perfect Whip Facial Foam 120g",
+          category: "Skincare",
+          cost: 42000,
+          price: 59000,
+          shades: [
+            {
+              id: "shd-sk1-1",
+              name: "Original (Blue)",
+              color: "#60a5fa",
+              stock: 12,
+            },
+            { id: "shd-sk1-2", name: "White Clay", color: "#f1f5f9", stock: 8 },
+            {
+              id: "shd-sk1-3",
+              name: "Acne Care (Green)",
+              color: "#4ade80",
+              stock: 7,
+            },
+          ],
+        },
+        {
+          id: "prd-sk2",
+          brand: "Cetaphil",
+          name: "Gentle Skin Cleanser",
+          category: "Skincare",
+          cost: 88000,
+          price: 118000,
+          shades: [
+            {
+              id: "shd-sk2-1",
+              name: "125ml Bottle",
+              color: "#bae6fd",
+              stock: 9,
+            },
+            { id: "shd-sk2-2", name: "250ml Pump", color: "#7dd3fc", stock: 5 },
+          ],
+        },
+        {
+          id: "prd-sk3",
+          brand: "COSRX",
+          name: "Low pH Good Morning Gel Cleanser 150ml",
+          category: "Skincare",
+          cost: 82000,
+          price: 115000,
+          shades: [
+            {
+              id: "shd-sk3-1",
+              name: "150ml Tube",
+              color: "#fde047",
+              stock: 10,
+            },
+          ],
+        },
+        {
+          id: "prd-sk4",
+          brand: "Wardah",
+          name: "Perfect Bright Creamy Foam 100ml",
+          category: "Skincare",
+          cost: 22000,
+          price: 31000,
+          shades: [
+            {
+              id: "shd-sk4-1",
+              name: "Bright + Smooth Glow",
+              color: "#f9a8d4",
+              stock: 15,
+            },
+            {
+              id: "shd-sk4-2",
+              name: "Bright + Oil Control",
+              color: "#93c5fd",
+              stock: 11,
+            },
+          ],
+        },
+        {
+          id: "prd-sk5",
+          brand: "Kahf",
+          name: "Oil and Acne Care Face Wash 100ml",
+          category: "Skincare",
+          cost: 31000,
+          price: 42000,
+          shades: [
+            {
+              id: "shd-sk5-1",
+              name: "100ml Tube",
+              color: "#34d399",
+              stock: 14,
+            },
+          ],
+        },
+        {
+          id: "prd-sk6",
+          brand: "Skintific",
+          name: "5X Ceramide Soothing Toner 80ml",
+          category: "Skincare",
+          cost: 84000,
+          price: 112000,
+          shades: [
+            {
+              id: "shd-sk6-1",
+              name: "80ml Bottle",
+              color: "#93c5fd",
+              stock: 8,
+            },
+          ],
+        },
+        {
+          id: "prd-sk7",
+          brand: "Avoskin",
+          name: "Miraculous Refining Toner 100ml",
+          category: "Skincare",
+          cost: 138000,
+          price: 179000,
+          shades: [
+            {
+              id: "shd-sk7-1",
+              name: "100ml Full Size",
+              color: "#334155",
+              stock: 6,
+            },
+          ],
+        },
+        {
+          id: "prd-sk8",
+          brand: "COSRX",
+          name: "Advanced Snail 96 Mucin Power Essence 100ml",
+          category: "Skincare",
+          cost: 145000,
+          price: 189000,
+          shades: [
+            { id: "shd-sk8-1", name: "100ml Pump", color: "#e2e8f0", stock: 7 },
+          ],
+        },
+        {
+          id: "prd-sk9",
+          brand: "Hada Labo",
+          name: "Gokujyun Ultimate Moisturizing Lotion 100ml",
+          category: "Skincare",
+          cost: 36000,
+          price: 49000,
+          shades: [
+            {
+              id: "shd-sk9-1",
+              name: "Orange Strip (Normal-Dry)",
+              color: "#fb923c",
+              stock: 10,
+            },
+            {
+              id: "shd-sk9-2",
+              name: "Green Strip (Oily Skin)",
+              color: "#4ade80",
+              stock: 9,
+            },
+          ],
+        },
+        {
+          id: "prd-sk10",
+          brand: "Somethinc",
+          name: "Niacinamide + Moisture Sabi Beet Serum 20ml",
+          category: "Skincare",
+          cost: 68000,
+          price: 89000,
+          shades: [
+            {
+              id: "shd-sk10-1",
+              name: "5% Niacinamide",
+              color: "#f472b6",
+              stock: 9,
+            },
+            {
+              id: "shd-sk10-2",
+              name: "10% Niacinamide",
+              color: "#db2777",
+              stock: 7,
+            },
+          ],
+        },
+        {
+          id: "prd-sk11",
+          brand: "Skintific",
+          name: "10% Niacinamide Brightening Serum 20ml",
+          category: "Skincare",
+          cost: 89000,
+          price: 119000,
+          shades: [
+            {
+              id: "shd-sk11-1",
+              name: "20ml Dropper",
+              color: "#fbcfe8",
+              stock: 8,
+            },
+          ],
+        },
+        {
+          id: "prd-sk12",
+          brand: "Scarlett Whitening",
+          name: "Brightly Ever After Serum 15ml",
+          category: "Skincare",
+          cost: 48000,
+          price: 68000,
+          shades: [
+            {
+              id: "shd-sk12-1",
+              name: "15ml Bottle",
+              color: "#f9a8d4",
+              stock: 11,
+            },
+          ],
+        },
+        {
+          id: "prd-sk13",
+          brand: "The Originote",
+          name: "Hyalu-C Serum 20ml",
+          category: "Skincare",
+          cost: 31000,
+          price: 42000,
+          shades: [
+            {
+              id: "shd-sk13-1",
+              name: "20ml Bottle",
+              color: "#fdba74",
+              stock: 15,
+            },
+          ],
+        },
+        {
+          id: "prd-sk14",
+          brand: "Skintific",
+          name: "5X Ceramide Barrier Moisture Gel 30g",
+          category: "Skincare",
+          cost: 102000,
+          price: 135000,
+          shades: [
+            { id: "shd-sk14-1", name: "30g Jar", color: "#93c5fd", stock: 12 },
+          ],
+        },
+        {
+          id: "prd-sk15",
+          brand: "The Originote",
+          name: "Hyalucera Moisturizer Gel 50ml",
+          category: "Skincare",
+          cost: 32000,
+          price: 44000,
+          shades: [
+            { id: "shd-sk15-1", name: "50ml Jar", color: "#e2e8f0", stock: 18 },
+          ],
+        },
+        {
+          id: "prd-sk16",
+          brand: "Glad2Glow",
+          name: "Centella Allantoin Soothing Gel Moisturizer 55g",
+          category: "Skincare",
+          cost: 34000,
+          price: 46000,
+          shades: [
+            { id: "shd-sk16-1", name: "55g Jar", color: "#86efac", stock: 14 },
+          ],
+        },
+        {
+          id: "prd-sk17",
+          brand: "Azarine",
+          name: "Hydrasoothe Sunscreen Gel SPF45 PA++++ 50ml",
+          category: "Skincare",
+          cost: 48000,
+          price: 65000,
+          shades: [
+            {
+              id: "shd-sk17-1",
+              name: "50ml Tube",
+              color: "#6ee7b7",
+              stock: 16,
+            },
+          ],
+        },
+        {
+          id: "prd-sk18",
+          brand: "Biore",
+          name: "UV Aqua Rich Watery Essence SPF50+ 50g",
+          category: "Skincare",
+          cost: 88000,
+          price: 118000,
+          shades: [
+            { id: "shd-sk18-1", name: "50g Tube", color: "#38bdf8", stock: 9 },
+          ],
+        },
+        {
+          id: "prd-sk19",
+          brand: "Garnier",
+          name: "Micellar Cleansing Water 125ml",
+          category: "Skincare",
+          cost: 27000,
+          price: 38000,
+          shades: [
+            {
+              id: "shd-sk19-1",
+              name: "Pink (Sensitive)",
+              color: "#f472b6",
+              stock: 14,
+            },
+            {
+              id: "shd-sk19-2",
+              name: "Blue (Acne Prone)",
+              color: "#60a5fa",
+              stock: 10,
+            },
+            {
+              id: "shd-sk19-3",
+              name: "Vitamin C (Yellow)",
+              color: "#facc15",
+              stock: 12,
+            },
+            {
+              id: "shd-sk19-4",
+              name: "Salicylic BHA",
+              color: "#38bdf8",
+              stock: 8,
+            },
+          ],
+        },
+
+        // ================= 2. MAKEUP (13 PRODUK) =================
+        {
+          id: "prd-mk1",
+          brand: "Skintific",
+          name: "Cover All Perfect Cushion SPF35",
+          category: "Makeup",
+          cost: 128000,
+          price: 165000,
+          shades: [
+            { id: "shd-mk1-1", name: "01 Vanilla", color: "#f3d7bd", stock: 4 },
+            { id: "shd-mk1-2", name: "02 Ivory", color: "#ebd0b3", stock: 6 },
+            { id: "shd-mk1-3", name: "03 Petal", color: "#e2bd9c", stock: 5 },
+            { id: "shd-mk1-4", name: "04 Beige", color: "#cfa074", stock: 4 },
+            { id: "shd-mk1-5", name: "05 Sand", color: "#bd8a5c", stock: 2 },
+          ],
+        },
+        {
+          id: "prd-mk2",
+          brand: "Make Over",
+          name: "Powerstay Demi-Matte Cover Cushion",
+          category: "Makeup",
+          cost: 162000,
+          price: 215000,
+          shades: [
+            { id: "shd-mk2-1", name: "N10 Marble", color: "#f0d4b8", stock: 3 },
+            {
+              id: "shd-mk2-2",
+              name: "W22 Warm Ivory",
+              color: "#e3be96",
+              stock: 5,
+            },
+            {
+              id: "shd-mk2-3",
+              name: "N30 Natural Beige",
+              color: "#cfa074",
+              stock: 6,
+            },
+            {
+              id: "shd-mk2-4",
+              name: "W42 Warm Sand",
+              color: "#b88352",
+              stock: 3,
+            },
+          ],
+        },
+        {
+          id: "prd-mk3",
+          brand: "Somethinc",
+          name: "Copy Paste Breathable Mesh Cushion",
+          category: "Makeup",
+          cost: 138000,
+          price: 185000,
+          shades: [
+            {
+              id: "shd-mk3-1",
+              name: "Perle (Light)",
+              color: "#f2d9c2",
+              stock: 4,
+            },
+            {
+              id: "shd-mk3-2",
+              name: "Bijoux (Light-Med)",
+              color: "#e6c29f",
+              stock: 5,
+            },
+            {
+              id: "shd-mk3-3",
+              name: "Nina (Medium)",
+              color: "#d4a377",
+              stock: 6,
+            },
+            {
+              id: "shd-mk3-4",
+              name: "Serene (Med-Warm)",
+              color: "#c48f62",
+              stock: 3,
+            },
+            {
+              id: "shd-mk3-5",
+              name: "Charlotte (Tan)",
+              color: "#ad7a51",
+              stock: 2,
+            },
+          ],
+        },
+        {
+          id: "prd-mk4",
+          brand: "Wardah",
+          name: "Colorfit Perfect Glow Cushion",
+          category: "Makeup",
+          cost: 78000,
+          price: 105000,
+          shades: [
+            {
+              id: "shd-mk4-1",
+              name: "11C Pink Fair",
+              color: "#f2d2c2",
+              stock: 5,
+            },
+            {
+              id: "shd-mk4-2",
+              name: "22N Light Ivory",
+              color: "#e8c7a8",
+              stock: 7,
+            },
+            {
+              id: "shd-mk4-3",
+              name: "23W Warm Ivory",
+              color: "#dfc09b",
+              stock: 6,
+            },
+            {
+              id: "shd-mk4-4",
+              name: "32N Neutral Beige",
+              color: "#cfa278",
+              stock: 5,
+            },
+          ],
+        },
+        {
+          id: "prd-mk5",
+          brand: "Maybelline",
+          name: "Fit Me Matte + Poreless Liquid Foundation 30ml",
+          category: "Makeup",
+          cost: 108000,
+          price: 149000,
+          shades: [
+            { id: "shd-mk5-1", name: "115 Ivory", color: "#f1d4b8", stock: 4 },
+            {
+              id: "shd-mk5-2",
+              name: "120 Classic Ivory",
+              color: "#e7c4a2",
+              stock: 6,
+            },
+            {
+              id: "shd-mk5-3",
+              name: "128 Warm Nude",
+              color: "#d9ae84",
+              stock: 7,
+            },
+            {
+              id: "shd-mk5-4",
+              name: "220 Natural Beige",
+              color: "#c9996b",
+              stock: 5,
+            },
+            {
+              id: "shd-mk5-5",
+              name: "228 Soft Tan",
+              color: "#b58152",
+              stock: 3,
+            },
+          ],
+        },
+        {
+          id: "prd-mk6",
+          brand: "L'Oréal Paris",
+          name: "Infallible 32H Matte Cover Foundation 30ml",
+          category: "Makeup",
+          cost: 142000,
+          price: 189000,
+          shades: [
+            {
+              id: "shd-mk6-1",
+              name: "110 Rose Vanilla",
+              color: "#edd0b8",
+              stock: 4,
+            },
+            {
+              id: "shd-mk6-2",
+              name: "125 Natural Rose",
+              color: "#dfb898",
+              stock: 5,
+            },
+            {
+              id: "shd-mk6-3",
+              name: "140 Golden Beige",
+              color: "#cfa176",
+              stock: 4,
+            },
+          ],
+        },
+        {
+          id: "prd-mk7",
+          brand: "Luxcrime",
+          name: "Blur & Cover Two Way Cake",
+          category: "Makeup",
+          cost: 92000,
+          price: 129000,
+          shades: [
+            { id: "shd-mk7-1", name: "Cream Puff", color: "#f2d8bd", stock: 6 },
+            {
+              id: "shd-mk7-2",
+              name: "Buttercream",
+              color: "#e5be96",
+              stock: 8,
+            },
+            { id: "shd-mk7-3", name: "Custard", color: "#d4a373", stock: 7 },
+            { id: "shd-mk7-4", name: "Honeycomb", color: "#bd8858", stock: 4 },
+            { id: "shd-mk7-5", name: "Opera", color: "#9c673c", stock: 2 },
+          ],
+        },
+        {
+          id: "prd-mk8",
+          brand: "Make Over",
+          name: "Powerstay Matte Powder Foundation",
+          category: "Makeup",
+          cost: 138000,
+          price: 182000,
+          shades: [
+            { id: "shd-mk8-1", name: "N10 Marble", color: "#efd2b6", stock: 4 },
+            {
+              id: "shd-mk8-2",
+              name: "W22 Warm Ivory",
+              color: "#e2bc95",
+              stock: 5,
+            },
+            {
+              id: "shd-mk8-3",
+              name: "N30 Natural Beige",
+              color: "#ce9e72",
+              stock: 6,
+            },
+            {
+              id: "shd-mk8-4",
+              name: "W42 Warm Sand",
+              color: "#b68150",
+              stock: 3,
+            },
+          ],
+        },
+        {
+          id: "prd-mk9",
+          brand: "Emina",
+          name: "Bare With Me Mineral Loose Powder",
+          category: "Makeup",
+          cost: 38000,
+          price: 52000,
+          shades: [
+            { id: "shd-mk9-1", name: "01 Fair", color: "#f4dec8", stock: 8 },
+            {
+              id: "shd-mk9-2",
+              name: "02 Light Beige",
+              color: "#e7c6a5",
+              stock: 10,
+            },
+            { id: "shd-mk9-3", name: "03 Amber", color: "#cfa176", stock: 6 },
+            { id: "shd-mk9-4", name: "04 Ebony", color: "#9e6b43", stock: 4 },
+          ],
+        },
+        {
+          id: "prd-mk10",
+          brand: "Marcks",
+          name: "Classic Bedak Tabur 40g",
+          category: "Makeup",
+          cost: 14000,
+          price: 21000,
+          shades: [
+            { id: "shd-mk10-1", name: "White", color: "#fafaf9", stock: 10 },
+            { id: "shd-mk10-2", name: "Creme", color: "#f5e6c8", stock: 15 },
+            { id: "shd-mk10-3", name: "Rose", color: "#f5d0d3", stock: 12 },
+            { id: "shd-mk10-4", name: "Invisible", color: "#f3eadc", stock: 9 },
+            {
+              id: "shd-mk10-5",
+              name: "Natural Beige",
+              color: "#dec09a",
+              stock: 11,
+            },
+          ],
+        },
+        {
+          id: "prd-mk11",
+          brand: "Emina",
+          name: "Cheeklit Pressed Blush",
+          category: "Makeup",
+          cost: 29000,
+          price: 41000,
+          shades: [
+            {
+              id: "shd-mk11-1",
+              name: "Violet Berry",
+              color: "#d87a9e",
+              stock: 7,
+            },
+            {
+              id: "shd-mk11-2",
+              name: "Cotton Candy",
+              color: "#f498b3",
+              stock: 9,
+            },
+            { id: "shd-mk11-3", name: "Sugarcane", color: "#eb8c7a", stock: 8 },
+            {
+              id: "shd-mk11-4",
+              name: "Bittersweet",
+              color: "#d97668",
+              stock: 6,
+            },
+            {
+              id: "shd-mk11-5",
+              name: "Marshmallow Lady",
+              color: "#f2a29b",
+              stock: 7,
+            },
+          ],
+        },
+        {
+          id: "prd-mk12",
+          brand: "ESQA",
+          name: "Blush Single Cheek",
+          category: "Makeup",
+          cost: 75000,
+          price: 105000,
+          shades: [
+            { id: "shd-mk12-1", name: "Milan", color: "#e2857b", stock: 5 },
+            { id: "shd-mk12-2", name: "Honolulu", color: "#d4746a", stock: 4 },
+            { id: "shd-mk12-3", name: "Malibu", color: "#ec969c", stock: 6 },
+            { id: "shd-mk12-4", name: "Bali", color: "#c86d5c", stock: 4 },
+          ],
+        },
+        {
+          id: "prd-mk13",
+          brand: "Studio Tropik",
+          name: "DreamSetter Setting Spray 130ml",
+          category: "Makeup",
+          cost: 129000,
+          price: 175000,
+          shades: [
+            {
+              id: "shd-mk13-1",
+              name: "Original (Matte)",
+              color: "#f472b6",
+              stock: 7,
+            },
+            {
+              id: "shd-mk13-2",
+              name: "Satin (Dewy)",
+              color: "#fbbf24",
+              stock: 6,
+            },
+            {
+              id: "shd-mk13-3",
+              name: "Flawless (Priming)",
+              color: "#fb7185",
+              stock: 5,
+            },
+          ],
+        },
+
+        // ================= 3. LIP & EYE (13 PRODUK) =================
+        {
+          id: "prd-le1",
+          brand: "Maybelline",
+          name: "Superstay Vinyl Ink Liquid Lip",
+          category: "Lip & Eye",
+          cost: 92000,
+          price: 125000,
+          shades: [
+            { id: "shd-le1-1", name: "10 Lippy", color: "#b8324f", stock: 7 },
+            { id: "shd-le1-2", name: "15 Peachy", color: "#e08a79", stock: 6 },
+            { id: "shd-le1-3", name: "35 Cheeky", color: "#c9787d", stock: 5 },
+            { id: "shd-le1-4", name: "65 Saucy", color: "#a85658", stock: 6 },
+            { id: "shd-le1-5", name: "120 Punchy", color: "#9e5348", stock: 4 },
+          ],
+        },
+        {
+          id: "prd-le2",
+          brand: "Maybelline",
+          name: "Superstay Matte Ink Lip Cream",
+          category: "Lip & Eye",
+          cost: 89000,
+          price: 119000,
+          shades: [
+            { id: "shd-le2-1", name: "15 Lover", color: "#c96f7b", stock: 6 },
+            {
+              id: "shd-le2-2",
+              name: "65 Seductress",
+              color: "#be7b6e",
+              stock: 8,
+            },
+            {
+              id: "shd-le2-3",
+              name: "70 Amazonian",
+              color: "#9e5849",
+              stock: 7,
+            },
+            {
+              id: "shd-le2-4",
+              name: "117 Ground-Breaker",
+              color: "#a83c32",
+              stock: 5,
+            },
+            {
+              id: "shd-le2-5",
+              name: "130 Self-Starter",
+              color: "#c86858",
+              stock: 6,
+            },
+            {
+              id: "shd-le2-6",
+              name: "210 Versatile",
+              color: "#d48274",
+              stock: 5,
+            },
+          ],
+        },
+        {
+          id: "prd-le3",
+          brand: "Hanasui",
+          name: "Mattedorable Lip Cream",
+          category: "Lip & Eye",
+          cost: 19000,
+          price: 28000,
+          shades: [
+            { id: "shd-le3-1", name: "01 Kiss", color: "#b83246", stock: 12 },
+            { id: "shd-le3-2", name: "02 Posh", color: "#b55b66", stock: 14 },
+            { id: "shd-le3-3", name: "04 Chic", color: "#c97a72", stock: 15 },
+            { id: "shd-le3-4", name: "07 Spark", color: "#c86454", stock: 11 },
+            { id: "shd-le3-5", name: "08 Fancy", color: "#d4847a", stock: 13 },
+            { id: "shd-le3-6", name: "11 Brick", color: "#9c4538", stock: 10 },
+          ],
+        },
+        {
+          id: "prd-le4",
+          brand: "Implora",
+          name: "Urban Lip Cream Matte",
+          category: "Lip & Eye",
+          cost: 15000,
+          price: 23000,
+          shades: [
+            {
+              id: "shd-le4-1",
+              name: "01 Dusky Nude",
+              color: "#c98276",
+              stock: 18,
+            },
+            {
+              id: "shd-le4-2",
+              name: "02 Terra Cotta",
+              color: "#b45a48",
+              stock: 16,
+            },
+            {
+              id: "shd-le4-3",
+              name: "04 Medeline",
+              color: "#c66c74",
+              stock: 12,
+            },
+            { id: "shd-le4-4", name: "09 Hazel", color: "#a86554", stock: 14 },
+            {
+              id: "shd-le4-5",
+              name: "13 Hazelnut",
+              color: "#8f5242",
+              stock: 15,
+            },
+          ],
+        },
+        {
+          id: "prd-le5",
+          brand: "Barenbliss",
+          name: "Peach Makes Perfect Lip Tint",
+          category: "Lip & Eye",
+          cost: 49000,
+          price: 69000,
+          shades: [
+            {
+              id: "shd-le5-1",
+              name: "01 Paradise Found",
+              color: "#c94356",
+              stock: 8,
+            },
+            {
+              id: "shd-le5-2",
+              name: "02 Pretty Please",
+              color: "#e27478",
+              stock: 9,
+            },
+            {
+              id: "shd-le5-3",
+              name: "03 Take Change",
+              color: "#b83c48",
+              stock: 7,
+            },
+            {
+              id: "shd-le5-4",
+              name: "04 Never Settle",
+              color: "#9e3844",
+              stock: 6,
+            },
+          ],
+        },
+        {
+          id: "prd-le6",
+          brand: "Wardah",
+          name: "Glasting Liquid Lip",
+          category: "Lip & Eye",
+          cost: 68000,
+          price: 92000,
+          shades: [
+            {
+              id: "shd-le6-1",
+              name: "01 Caramel Coat",
+              color: "#b86c58",
+              stock: 7,
+            },
+            {
+              id: "shd-le6-2",
+              name: "02 Peach Polish",
+              color: "#d87a6e",
+              stock: 8,
+            },
+            {
+              id: "shd-le6-3",
+              name: "03 Dazzle Maple",
+              color: "#a6463c",
+              stock: 6,
+            },
+            {
+              id: "shd-le6-4",
+              name: "05 Glazing Berry",
+              color: "#9e3652",
+              stock: 5,
+            },
+          ],
+        },
+        {
+          id: "prd-le7",
+          brand: "Dear Me Beauty",
+          name: "Hypergloss Lip Balm",
+          category: "Lip & Eye",
+          cost: 64000,
+          price: 89000,
+          shades: [
+            { id: "shd-le7-1", name: "Dear Rene", color: "#c87268", stock: 6 },
+            { id: "shd-le7-2", name: "Dear Lala", color: "#d8827e", stock: 7 },
+            { id: "shd-le7-3", name: "Dear Winna", color: "#9e4c46", stock: 5 },
+            { id: "shd-le7-4", name: "Dear Maya", color: "#b65c64", stock: 6 },
+          ],
+        },
+        {
+          id: "prd-le8",
+          brand: "Emina",
+          name: "Glossy Stain Lip Tint",
+          category: "Lip & Eye",
+          cost: 36000,
+          price: 49000,
+          shades: [
+            {
+              id: "shd-le8-1",
+              name: "01 Autumn Bell",
+              color: "#b44842",
+              stock: 9,
+            },
+            {
+              id: "shd-le8-2",
+              name: "02 Apple Shower",
+              color: "#c93846",
+              stock: 8,
+            },
+            {
+              id: "shd-le8-3",
+              name: "03 Candy Rain",
+              color: "#d86478",
+              stock: 10,
+            },
+          ],
+        },
+        {
+          id: "prd-le9",
+          brand: "Maybelline",
+          name: "Lash Sensational Sky High Waterproof Mascara",
+          category: "Lip & Eye",
+          cost: 105000,
+          price: 145000,
+          shades: [
+            { id: "shd-le9-1", name: "Very Black", color: "#18181b", stock: 8 },
+            {
+              id: "shd-le9-2",
+              name: "Cosmic Black",
+              color: "#09090b",
+              stock: 5,
+            },
+          ],
+        },
+        {
+          id: "prd-le10",
+          brand: "Maybelline",
+          name: "Hypercurl Waterproof Mascara",
+          category: "Lip & Eye",
+          cost: 62000,
+          price: 85000,
+          shades: [
+            { id: "shd-le10-1", name: "Black", color: "#1e1e1e", stock: 11 },
+          ],
+        },
+        {
+          id: "prd-le11",
+          brand: "Wardah",
+          name: "EyeXpert Optimum Hi-Black Liner",
+          category: "Lip & Eye",
+          cost: 56000,
+          price: 78000,
+          shades: [
+            { id: "shd-le11-1", name: "Hi-Black", color: "#0f172a", stock: 9 },
+          ],
+        },
+        {
+          id: "prd-le12",
+          brand: "Implora",
+          name: "Soft Brow Pencil",
+          category: "Lip & Eye",
+          cost: 7500,
+          price: 14000,
+          shades: [
+            {
+              id: "shd-le12-1",
+              name: "Dark Brown",
+              color: "#4a3728",
+              stock: 20,
+            },
+            { id: "shd-le12-2", name: "Brown", color: "#6e4c36", stock: 16 },
+            {
+              id: "shd-le12-3",
+              name: "Grey Brown",
+              color: "#69625d",
+              stock: 18,
+            },
+            { id: "shd-le12-4", name: "Black", color: "#1e1e1e", stock: 15 },
+          ],
+        },
+        {
+          id: "prd-le13",
+          brand: "Pinkflash",
+          name: "OhMyEye 12-Shades Eyeshadow Palette",
+          category: "Lip & Eye",
+          cost: 36000,
+          price: 52000,
+          shades: [
+            {
+              id: "shd-le13-1",
+              name: "01 Tangerine",
+              color: "#ea8c55",
+              stock: 6,
+            },
+            { id: "shd-le13-2", name: "02 Rose", color: "#d87a8c", stock: 7 },
+            {
+              id: "shd-le13-3",
+              name: "03 Caramel",
+              color: "#a86b4c",
+              stock: 6,
+            },
+          ],
+        },
+
+        // ================= 4. BODY & HAIR (7 PRODUK) =================
+        {
+          id: "prd-bh1",
+          brand: "Scarlett Whitening",
+          name: "Fragrance Brightening Body Lotion 300ml",
+          category: "Body & Hair",
+          cost: 54000,
+          price: 75000,
+          shades: [
+            { id: "shd-bh1-1", name: "Romansa", color: "#fbcfe8", stock: 8 },
+            { id: "shd-bh1-2", name: "Charming", color: "#d8b4fe", stock: 7 },
+            { id: "shd-bh1-3", name: "Freshy", color: "#fde047", stock: 6 },
+            { id: "shd-bh1-4", name: "Jolly", color: "#fdba74", stock: 7 },
+            { id: "shd-bh1-5", name: "Fantasia", color: "#a7f3d0", stock: 5 },
+          ],
+        },
+        {
+          id: "prd-bh2",
+          brand: "Vaseline",
+          name: "Healthy Bright Gluta-Hya Serum Burst Lotion 200ml",
+          category: "Body & Hair",
+          cost: 39000,
+          price: 54000,
+          shades: [
+            {
+              id: "shd-bh2-1",
+              name: "Dewy Radiance (Pink)",
+              color: "#f9a8d4",
+              stock: 11,
+            },
+            {
+              id: "shd-bh2-2",
+              name: "Flawless Glow (Gold)",
+              color: "#fcd34d",
+              stock: 10,
+            },
+            {
+              id: "shd-bh2-3",
+              name: "Overnight Radiance (Blue)",
+              color: "#60a5fa",
+              stock: 8,
+            },
+          ],
+        },
+        {
+          id: "prd-bh3",
+          brand: "Nivea",
+          name: "Extra Bright 10 Super Vitamins Body Serum 180ml",
+          category: "Body & Hair",
+          cost: 34000,
+          price: 47000,
+          shades: [
+            {
+              id: "shd-bh3-1",
+              name: "180ml Tube",
+              color: "#fb7185",
+              stock: 12,
+            },
+          ],
+        },
+        {
+          id: "prd-bh4",
+          brand: "Marina",
+          name: "UV White Hand & Body Lotion 185ml",
+          category: "Body & Hair",
+          cost: 12000,
+          price: 18000,
+          shades: [
+            {
+              id: "shd-bh4-1",
+              name: "Healthy & Glow (Pink)",
+              color: "#f472b6",
+              stock: 16,
+            },
+            {
+              id: "shd-bh4-2",
+              name: "Hydro Cool (Green)",
+              color: "#34d399",
+              stock: 14,
+            },
+            {
+              id: "shd-bh4-3",
+              name: "E Collagen Asta (Purple)",
+              color: "#c084fc",
+              stock: 12,
+            },
+          ],
+        },
+        {
+          id: "prd-bh5",
+          brand: "Scarlett Whitening",
+          name: "Body Scrub Lulur 250ml",
+          category: "Body & Hair",
+          cost: 52000,
+          price: 72000,
+          shades: [
+            { id: "shd-bh5-1", name: "Romansa", color: "#fbcfe8", stock: 6 },
+            { id: "shd-bh5-2", name: "Pomegrante", color: "#e9d5ff", stock: 7 },
+            { id: "shd-bh5-3", name: "Coffee", color: "#a87954", stock: 5 },
+          ],
+        },
+        {
+          id: "prd-bh6",
+          brand: "Ellips",
+          name: "Hair Vitamin Blister (6 Kapsul)",
+          category: "Body & Hair",
+          cost: 11000,
+          price: 16000,
+          shades: [
+            {
+              id: "shd-bh6-1",
+              name: "Pink (Hair Treatment)",
+              color: "#f472b6",
+              stock: 18,
+            },
+            {
+              id: "shd-bh6-2",
+              name: "Yellow (Smooth & Shiny)",
+              color: "#facc15",
+              stock: 16,
+            },
+            {
+              id: "shd-bh6-3",
+              name: "Black (Shiny Black)",
+              color: "#27272a",
+              stock: 14,
+            },
+            {
+              id: "shd-bh6-4",
+              name: "Purple (Nutri Color)",
+              color: "#a855f7",
+              stock: 12,
+            },
+          ],
+        },
+        {
+          id: "prd-bh7",
+          brand: "Makarizo",
+          name: "Hair Energy Fibertherapy Creambath 60g",
+          category: "Body & Hair",
+          cost: 12500,
+          price: 18500,
+          shades: [
+            {
+              id: "shd-bh7-1",
+              name: "Aloe & Melon",
+              color: "#4ade80",
+              stock: 14,
+            },
+            {
+              id: "shd-bh7-2",
+              name: "Royal Jelly",
+              color: "#fbbf24",
+              stock: 12,
+            },
+            {
+              id: "shd-bh7-3",
+              name: "Kiwi Extract",
+              color: "#a3e635",
+              stock: 10,
+            },
+          ],
+        },
+
+        // ================= 5. PARFUM (6 PRODUK) =================
+        {
+          id: "prd-pf1",
+          brand: "HMNS",
+          name: "Eau de Parfum 100ml",
+          category: "Parfum",
+          cost: 275000,
+          price: 345000,
+          shades: [
+            { id: "shd-pf1-1", name: "Orgsm", color: "#fda4af", stock: 4 },
+            { id: "shd-pf1-2", name: "Alpha", color: "#94a3b8", stock: 3 },
+            {
+              id: "shd-pf1-3",
+              name: "Essence of the Sun",
+              color: "#fcd34d",
+              stock: 3,
+            },
+            { id: "shd-pf1-4", name: "Farhampton", color: "#60a5fa", stock: 4 },
+          ],
+        },
+        {
+          id: "prd-pf2",
+          brand: "Lilith & Eve",
+          name: "Eau de Parfum 30ml",
+          category: "Parfum",
+          cost: 62000,
+          price: 85000,
+          shades: [
+            {
+              id: "shd-pf2-1",
+              name: "Black Opium",
+              color: "#334155",
+              stock: 8,
+            },
+            { id: "shd-pf2-2", name: "Daisy", color: "#fde047", stock: 7 },
+            {
+              id: "shd-pf2-3",
+              name: "Forbidden Fruit",
+              color: "#f43f5e",
+              stock: 6,
+            },
+            {
+              id: "shd-pf2-4",
+              name: "Fallen Angel",
+              color: "#e2e8f0",
+              stock: 6,
+            },
+          ],
+        },
+        {
+          id: "prd-pf3",
+          brand: "Evangeline",
+          name: "Sakura Series Eau de Parfum 100ml",
+          category: "Parfum",
+          cost: 29000,
+          price: 42000,
+          shades: [
+            {
+              id: "shd-pf3-1",
+              name: "Black Sakura",
+              color: "#1e293b",
+              stock: 10,
+            },
+            {
+              id: "shd-pf3-2",
+              name: "White Sakura",
+              color: "#f8fafc",
+              stock: 9,
+            },
+            { id: "shd-pf3-3", name: "Red Sakura", color: "#e11d48", stock: 8 },
+            {
+              id: "shd-pf3-4",
+              name: "Pink Sakura",
+              color: "#f472b6",
+              stock: 11,
+            },
+          ],
+        },
+        {
+          id: "prd-pf4",
+          brand: "Victoria's Secret",
+          name: "Fragrance Mist 250ml",
+          category: "Parfum",
+          cost: 165000,
+          price: 225000,
+          shades: [
+            {
+              id: "shd-pf4-1",
+              name: "Pure Seduction",
+              color: "#fb7185",
+              stock: 5,
+            },
+            { id: "shd-pf4-2", name: "Love Spell", color: "#c084fc", stock: 4 },
+            {
+              id: "shd-pf4-3",
+              name: "Bare Vanilla",
+              color: "#f3d5b5",
+              stock: 6,
+            },
+            {
+              id: "shd-pf4-4",
+              name: "Velvet Petals",
+              color: "#f9a8d4",
+              stock: 4,
+            },
+          ],
+        },
+        {
+          id: "prd-pf5",
+          brand: "Morris",
+          name: "Teen Eau de Parfum 50ml",
+          category: "Parfum",
+          cost: 21000,
+          price: 31000,
+          shades: [
+            { id: "shd-pf5-1", name: "Creative", color: "#38bdf8", stock: 9 },
+            {
+              id: "shd-pf5-2",
+              name: "Independent",
+              color: "#a855f7",
+              stock: 8,
+            },
+            { id: "shd-pf5-3", name: "Princess", color: "#f472b6", stock: 10 },
+            { id: "shd-pf5-4", name: "Tropical", color: "#4ade80", stock: 8 },
+          ],
+        },
+        {
+          id: "prd-pf6",
+          brand: "Kahf",
+          name: "Eau de Toilette 35ml",
+          category: "Parfum",
+          cost: 58000,
+          price: 79000,
+          shades: [
+            {
+              id: "shd-pf6-1",
+              name: "Humbling Forest",
+              color: "#10b981",
+              stock: 9,
+            },
+            {
+              id: "shd-pf6-2",
+              name: "Invigorating Waterfall",
+              color: "#0ea5e9",
+              stock: 8,
+            },
+            {
+              id: "shd-pf6-3",
+              name: "True Brotherhood",
+              color: "#d97706",
+              stock: 7,
+            },
+          ],
+        },
+      ];
+
+      // Contoh Riwayat Penjualan Hari Ini agar Laporan langsung terlihat hidup
+      function createSampleSales() {
+        const now = new Date();
+        return [
+          {
+            id: "INV-" + String(now.getTime() - 7200000).slice(-6),
+            timestamp: new Date(now.getTime() - 7200000).toISOString(),
+            items: [
+              {
+                productId: "prd-le1",
+                shadeId: "shd-le1-1",
+                name: "Maybelline Superstay Vinyl Ink Liquid Lip",
+                shadeName: "10 Lippy",
+                qty: 1,
+                cost: 92000,
+                price: 125000,
+              },
+              {
+                productId: "prd-sk17",
+                shadeId: "shd-sk17-1",
+                name: "Azarine Hydrasoothe Sunscreen Gel SPF45 PA++++ 50ml",
+                shadeName: "50ml Tube",
+                qty: 1,
+                cost: 48000,
+                price: 65000,
+              },
+            ],
+            subtotal: 190000,
+            discount: 0,
+            total: 190000,
+            profit: 50000,
+            paymentMethod: "QRIS",
+            cashReceived: 190000,
+            change: 0,
+          },
+          {
+            id: "INV-" + String(now.getTime() - 3600000).slice(-6),
+            timestamp: new Date(now.getTime() - 3600000).toISOString(),
+            items: [
+              {
+                productId: "prd-sk14",
+                shadeId: "shd-sk14-1",
+                name: "Skintific 5X Ceramide Barrier Moisture Gel 30g",
+                shadeName: "30g Jar",
+                qty: 1,
+                cost: 102000,
+                price: 135000,
+              },
+              {
+                productId: "prd-le3",
+                shadeId: "shd-le3-3",
+                name: "Hanasui Mattedorable Lip Cream",
+                shadeName: "04 Chic",
+                qty: 2,
+                cost: 19000,
+                price: 28000,
+              },
+            ],
+            subtotal: 191000,
+            discount: 6000,
+            total: 185000,
+            profit: 45000,
+            paymentMethod: "Tunai",
+            cashReceived: 200000,
+            change: 15000,
+          },
+        ];
+      }
+
+      // Helper mendapatkan nama lengkap produk (Brand + Nama) dan total stok seluruh shade
+      function getProductFullName(p) {
+        return p.brand ? `${p.brand} ${p.name}` : p.name;
+      }
+
+      function getProductTotalStock(p) {
+        if (!Array.isArray(p.shades)) return 0;
+        return p.shades.reduce((sum, s) => sum + (Number(s.stock) || 0), 0);
+      }
+
+      // Inisialisasi Saat Halaman Dibuka
+      window.addEventListener("DOMContentLoaded", () => {
+        loadFromStorage();
+        setupListeners();
+        renderAll();
+        lucide.createIcons();
+      });
+
+      function loadFromStorage() {
+        try {
+          const savedProducts = localStorage.getItem(KEY_PRODUCTS);
+          const savedSales = localStorage.getItem(KEY_SALES);
+          const savedStore = localStorage.getItem(KEY_STORE_NAME);
+
+          if (savedStore) storeName = savedStore;
+          const headerTitleEl = document.getElementById("header-store-title");
+          if (headerTitleEl) headerTitleEl.textContent = storeName;
+
+          if (savedProducts !== null) {
+            const parsed = JSON.parse(savedProducts);
+            // Migrasi aman jika ada produk lama tanpa array shades
+            products = parsed.map((p) => {
+              if (Array.isArray(p.shades) && p.shades.length > 0) return p;
+              return {
+                ...p,
+                brand: p.brand || "",
+                shades: [
+                  {
+                    id: "shd-" + p.id,
+                    name: p.variant || "Standard",
+                    color: "#f43f5e",
+                    stock: Number(p.stock) || 0,
+                  },
+                ],
+              };
+            });
+            sales = savedSales ? JSON.parse(savedSales) : [];
+          } else {
+            products = JSON.parse(JSON.stringify(sampleProducts));
+            sales = createSampleSales();
+            saveToStorage();
+          }
+        } catch (err) {
+          products = JSON.parse(JSON.stringify(sampleProducts));
+          sales = [];
+        }
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(KEY_PRODUCTS, JSON.stringify(products));
+          localStorage.setItem(KEY_SALES, JSON.stringify(sales));
+          localStorage.setItem(KEY_STORE_NAME, storeName);
+        } catch (err) {
+          showToast("Gagal menyimpan data ke memori HP", "error");
+        }
+      }
+
+      function setupListeners() {
+        document.getElementById("pos-search").addEventListener("input", (e) => {
+          posSearch = e.target.value.toLowerCase().trim();
+          document
+            .getElementById("pos-clear-search")
+            .classList.toggle("hidden", !posSearch);
+          renderPosProducts();
+        });
+
+        document.getElementById("cat-search").addEventListener("input", (e) => {
+          catSearch = e.target.value.toLowerCase().trim();
+          renderCatalog();
+        });
+      }
+
+      function clearPosSearch() {
+        const input = document.getElementById("pos-search");
+        input.value = "";
+        posSearch = "";
+        document.getElementById("pos-clear-search").classList.add("hidden");
+        renderPosProducts();
+      }
+
+      function renderAll() {
+        renderPosCategories();
+        renderPosProducts();
+        updateFloatingCart();
+        renderCatalog();
+        renderReports();
+        lucide.createIcons();
+      }
+
+      // ========================================================
+      // LOGIKA TAB 1: KASIR / JUAL (POS)
+      // ========================================================
+      function renderPosCategories() {
+        const container = document.getElementById("pos-categories");
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const active = posCategory === cat;
+          const cls = active
+            ? "bg-rose-600 text-white font-bold shadow-sm shadow-rose-600/20"
+            : "bg-rose-50/80 text-slate-600 hover:bg-rose-100 font-semibold border border-rose-100";
+          return `<button onclick="setPosCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition ${cls}">${cat}</button>`;
+        }).join("");
+      }
+
+      function setPosCategory(cat) {
+        posCategory = cat;
+        renderPosCategories();
+        renderPosProducts();
+      }
+
+      function renderPosProducts() {
+        const grid = document.getElementById("pos-product-grid");
+        const label = document.getElementById("pos-count-label");
+
+        const filtered = products.filter((p) => {
+          if (posCategory !== "Semua" && p.category !== posCategory)
+            return false;
+          if (posSearch) {
+            const fullName = getProductFullName(p).toLowerCase();
+            const matchName = fullName.includes(posSearch);
+            const matchShade = (p.shades || []).some((s) =>
+              s.name.toLowerCase().includes(posSearch),
+            );
+            if (!matchName && !matchShade) return false;
+          }
+          return true;
+        });
+
+        label.textContent = `${filtered.length} produk tersedia`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+                    <div class="col-span-2 bg-rose-50/40 border border-rose-100 rounded-3xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center mx-auto mb-2.5">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Produk tidak ditemukan</p>
+                        <p class="text-xs text-slate-500 mt-1">Coba kata kunci lain atau pilih kategori "Semua"</p>
+                    </div>
+                `;
+          lucide.createIcons();
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((p) => {
+            const shades = p.shades || [];
+            const isMultiShade = shades.length > 1;
+            const totalStock = getProductTotalStock(p);
+            const qtyInCart = cart
+              .filter((c) => c.productId === p.id)
+              .reduce((sum, c) => sum + c.qty, 0);
+
+            const outOfStock = totalStock <= 0;
+            const lowStock = totalStock > 0 && totalStock <= 3;
+
+            let stockBadge = `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Stok: ${totalStock}</span>`;
+            if (outOfStock) {
+              stockBadge = `<span class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-md">Habis</span>`;
+            } else if (lowStock) {
+              stockBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">Sisa ${totalStock}</span>`;
+            }
+
+            // Preview swatch warna shade
+            const swatchDots = shades
+              .slice(0, 5)
+              .map(
+                (s) =>
+                  `<span class="w-3 h-3 rounded-full border border-white shadow-2xs shrink-0" style="background:${escapeHtml(s.color || "#f43f5e")}"></span>`,
+              )
+              .join("");
+
+            const shadeInfoHtml = isMultiShade
+              ? `<div class="flex items-center gap-1.5 mb-2.5">
+                         <div class="flex items-center -space-x-1">${swatchDots}</div>
+                         <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">${shades.length} Shade</span>
+                       </div>`
+              : `<p class="text-[11px] text-slate-400 truncate mb-2.5">${escapeHtml(shades[0]?.name || "Standard")}</p>`;
+
+            // Aksi tombol kartu: multi-shade buka modal pilih shade, 1 shade langsung tambah/kurang
+            let actionBtnHtml = "";
+            if (isMultiShade) {
+              actionBtnHtml = `
+                        <button onclick="openSelectShadeModal('${p.id}')" ${outOfStock ? "disabled" : ""}
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition active:scale-95 ${outOfStock ? "bg-slate-100 text-slate-300 cursor-not-allowed" : "bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-600/20"}">
+                            <span>Pilih</span>
+                            ${qtyInCart > 0 ? `<span class="bg-white text-rose-600 text-[10px] font-extrabold px-1.5 rounded-full">${qtyInCart}</span>` : `<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>`}
+                        </button>
+                    `;
+            } else {
+              const singleShadeId = shades[0]?.id || "";
+              if (qtyInCart === 0) {
+                actionBtnHtml = `
+                            <button onclick="addToCart('${p.id}', '${singleShadeId}')" ${outOfStock ? "disabled" : ""} 
+                                class="w-8 h-8 rounded-xl ${outOfStock ? "bg-slate-100 text-slate-300 cursor-not-allowed" : "bg-rose-600 hover:bg-rose-700 active:scale-90 text-white shadow-sm shadow-rose-600/20"} flex items-center justify-center transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        `;
+              } else {
+                actionBtnHtml = `
+                            <div class="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-xl p-0.5">
+                                <button onclick="updateCartQty('${p.id}', '${singleShadeId}', -1)" class="w-6 h-6 rounded-lg bg-white text-rose-600 flex items-center justify-center font-bold shadow-2xs active:scale-90">
+                                    <i data-lucide="minus" class="w-3 h-3"></i>
+                                </button>
+                                <span class="text-xs font-extrabold text-rose-700 px-1.5">${qtyInCart}</span>
+                                <button onclick="updateCartQty('${p.id}', '${singleShadeId}', 1)" class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold shadow-2xs active:scale-90">
+                                    <i data-lucide="plus" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        `;
+              }
+            }
+
+            return `
+                    <div onclick="${isMultiShade && !outOfStock ? `openSelectShadeModal('${p.id}')` : ""}" 
+                        class="${isMultiShade && !outOfStock ? "cursor-pointer" : ""} bg-white rounded-2xl p-3 border ${qtyInCart > 0 ? "border-rose-400 ring-2 ring-rose-500/15" : "border-slate-200/80"} shadow-2xs flex flex-col justify-between transition relative">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1.5">
+                                <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md truncate">${escapeHtml(p.category)}</span>
+                                ${stockBadge}
+                            </div>
+                            ${p.brand ? `<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${escapeHtml(p.brand)}</p>` : ""}
+                            <h3 class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug mb-1">${escapeHtml(p.name)}</h3>
+                            ${shadeInfoHtml}
+                        </div>
+
+                        <div onclick="event.stopPropagation()" class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-slate-900">${formatRupiah(p.price)}</span>
+                            ${actionBtnHtml}
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      // ========================================================
+      // MODAL PILIH SHADE DI KASIR
+      // ========================================================
+      function openSelectShadeModal(productId) {
+        const p = products.find((item) => item.id === productId);
+        if (!p) return;
+
+        activeShadeModalProductId = productId;
+        document.getElementById("shade-modal-category").textContent =
+          p.category;
+        document.getElementById("shade-modal-title").textContent =
+          getProductFullName(p);
+        document.getElementById("shade-modal-price").textContent = formatRupiah(
+          p.price,
+        );
+
+        renderShadeSelectorList();
+        document
+          .getElementById("modal-select-shade")
+          .classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      function renderShadeSelectorList() {
+        const p = products.find(
+          (item) => item.id === activeShadeModalProductId,
+        );
+        if (!p) return;
+
+        const container = document.getElementById("shade-selector-list");
+        container.innerHTML = (p.shades || [])
+          .map((shade) => {
+            const cartItem = cart.find(
+              (c) => c.productId === p.id && c.shadeId === shade.id,
+            );
+            const qtyInCart = cartItem ? cartItem.qty : 0;
+            const isOut = shade.stock <= 0;
+            const isLow = shade.stock > 0 && shade.stock <= 3;
+
+            return `
+                    <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border ${qtyInCart > 0 ? "border-rose-400 bg-rose-50/40" : "border-slate-200/80 bg-slate-50/60"} ${isOut ? "opacity-60" : ""}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-full border-2 border-white shadow-sm shrink-0" style="background:${escapeHtml(shade.color || "#f43f5e")}"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(shade.name)}</p>
+                                ${
+                                  isOut
+                                    ? `<span class="text-[10px] font-bold text-rose-600">Stok Habis</span>`
+                                    : `<span class="text-[11px] ${isLow ? "font-bold text-amber-600" : "text-slate-500"}">Tersisa ${shade.stock} pcs</span>`
+                                }
+                            </div>
+                        </div>
+
+                        <div class="shrink-0">
+                            ${
+                              isOut
+                                ? `
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-500 text-[10px] font-bold">Habis</span>
+                            `
+                                : qtyInCart === 0
+                                  ? `
+                                <button onclick="addToCart('${p.id}', '${shade.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Tambah</span>
+                                </button>
+                            `
+                                  : `
+                                <div class="flex items-center gap-1.5 bg-white border border-rose-200 rounded-xl p-1">
+                                    <button onclick="updateCartQty('${p.id}', '${shade.id}', -1)" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold active:scale-90">
+                                        <i data-lucide="minus" class="w-3 h-3"></i>
+                                    </button>
+                                    <span class="text-xs font-extrabold text-rose-700 px-1.5">${qtyInCart}</span>
+                                    <button onclick="updateCartQty('${p.id}', '${shade.id}', 1)" class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold active:scale-90">
+                                        <i data-lucide="plus" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            `
+                            }
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      // ========================================================
+      // LOGIKA KERANJANG BELANJA & CHECKOUT
+      // ========================================================
+      function addToCart(productId, shadeId) {
+        const product = products.find((p) => p.id === productId);
+        if (!product) return;
+        const shade = (product.shades || []).find((s) => s.id === shadeId);
+        if (!shade || shade.stock <= 0) {
+          showToast("Stok shade habis!", "error");
+          return;
+        }
+
+        const existing = cart.find(
+          (c) => c.productId === productId && c.shadeId === shadeId,
+        );
+        if (existing) {
+          if (existing.qty >= shade.stock) {
+            showToast(`Maksimal stok shade ini (${shade.stock} pcs)`, "error");
+            return;
+          }
+          existing.qty += 1;
+        } else {
+          cart.push({ productId, shadeId, qty: 1 });
+        }
+
+        renderPosProducts();
+        updateFloatingCart();
+        if (
+          !document
+            .getElementById("modal-select-shade")
+            .classList.contains("hidden")
+        ) {
+          renderShadeSelectorList();
+        }
+      }
+
+      function updateCartQty(productId, shadeId, delta) {
+        const index = cart.findIndex(
+          (c) => c.productId === productId && c.shadeId === shadeId,
+        );
+        if (index === -1) return;
+
+        const product = products.find((p) => p.id === productId);
+        const shade = product
+          ? (product.shades || []).find((s) => s.id === shadeId)
+          : null;
+        const newQty = cart[index].qty + delta;
+
+        if (newQty <= 0) {
+          cart.splice(index, 1);
+        } else if (shade && newQty > shade.stock) {
+          showToast(`Stok shade hanya tersisa ${shade.stock} pcs`, "error");
+          return;
+        } else {
+          cart[index].qty = newQty;
+        }
+
+        renderPosProducts();
+        updateFloatingCart();
+        if (
+          !document
+            .getElementById("modal-select-shade")
+            .classList.contains("hidden")
+        ) {
+          renderShadeSelectorList();
+        }
+        if (
+          !document.getElementById("modal-cart").classList.contains("hidden")
+        ) {
+          renderCartModalItems();
+          recalculateCart();
+        }
+      }
+
+      function updateFloatingCart() {
+        const bar = document.getElementById("floating-cart-bar");
+        if (activeTab !== "pos" || cart.length === 0) {
+          bar.classList.add("hidden");
+          return;
+        }
+
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = calculateCartSubtotal();
+
+        document.getElementById("cart-badge-count").textContent = totalQty;
+        document.getElementById("cart-bar-total").textContent =
+          formatRupiah(subtotal);
+        bar.classList.remove("hidden");
+      }
+
+      function calculateCartSubtotal() {
+        return cart.reduce((sum, item) => {
+          const prod = products.find((p) => p.id === item.productId);
+          return sum + (prod ? prod.price * item.qty : 0);
+        }, 0);
+      }
+
+      function openCartModal() {
+        if (cart.length === 0) return;
+        document.getElementById("discount-value").value = 0;
+        document.getElementById("cash-received").value = "";
+        document.querySelector(
+          'input[name="payment-method"][value="Tunai"]',
+        ).checked = true;
+        toggleCashInput();
+        renderCartModalItems();
+        recalculateCart();
+        document.getElementById("modal-cart").classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      function clearCart() {
+        cart = [];
+        closeModal("modal-cart");
+        renderPosProducts();
+        updateFloatingCart();
+        showToast("Keranjang dikosongkan", "info");
+      }
+
+      function renderCartModalItems() {
+        const container = document.getElementById("cart-items-list");
+        const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+        document.getElementById("modal-cart-subtitle").textContent =
+          `${totalQty} item (${cart.length} varian)`;
+
+        if (cart.length === 0) {
+          closeModal("modal-cart");
+          return;
+        }
+
+        container.innerHTML = cart
+          .map((item) => {
+            const p = products.find((prod) => prod.id === item.productId);
+            if (!p) return "";
+            const shade = (p.shades || []).find((s) => s.id === item.shadeId);
+            const shadeName = shade ? shade.name : "Standard";
+            const shadeColor = shade ? shade.color : "#f43f5e";
+            const lineTotal = p.price * item.qty;
+
+            return `
+                    <div class="flex items-center justify-between gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-xs font-bold text-slate-800 truncate">${escapeHtml(getProductFullName(p))}</h4>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2.5 h-2.5 rounded-full border border-white shadow-2xs shrink-0" style="background:${escapeHtml(shadeColor)}"></span>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(shadeName)} • ${formatRupiah(p.price)}</p>
+                            </div>
+                            <p class="text-xs font-extrabold text-rose-600 mt-0.5">${formatRupiah(lineTotal)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateCartQty('${p.id}', '${item.shadeId}', -1)" class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center active:scale-90">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <span class="text-xs font-extrabold text-slate-800 w-5 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty('${p.id}', '${item.shadeId}', 1)" class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center active:scale-90">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      function toggleCashInput() {
+        const method = document.querySelector(
+          'input[name="payment-method"]:checked',
+        ).value;
+        const box = document.getElementById("cash-payment-box");
+        box.classList.toggle("hidden", method !== "Tunai");
+        recalculateCart();
+      }
+
+      function getDiscountAmount(subtotal) {
+        const type = document.getElementById("discount-type").value;
+        const val =
+          parseFloat(document.getElementById("discount-value").value) || 0;
+        if (val <= 0) return 0;
+
+        let discount =
+          type === "percent"
+            ? Math.round((subtotal * Math.min(val, 100)) / 100)
+            : val;
+        return Math.min(discount, subtotal);
+      }
+
+      function recalculateCart() {
+        const subtotal = calculateCartSubtotal();
+        const discount = getDiscountAmount(subtotal);
+        const total = Math.max(0, subtotal - discount);
+
+        document.getElementById("summary-subtotal").textContent =
+          formatRupiah(subtotal);
+        const discRow = document.getElementById("summary-discount-row");
+        if (discount > 0) {
+          discRow.classList.remove("hidden");
+          discRow.classList.add("flex");
+          document.getElementById("summary-discount").textContent =
+            `- ${formatRupiah(discount)}`;
+        } else {
+          discRow.classList.add("hidden");
+          discRow.classList.remove("flex");
+        }
+        document.getElementById("summary-total").textContent =
+          formatRupiah(total);
+
+        // Hitung Kembalian Tunai
+        const method = document.querySelector(
+          'input[name="payment-method"]:checked',
+        ).value;
+        if (method === "Tunai") {
+          const cashVal =
+            parseFloat(document.getElementById("cash-received").value) || 0;
+          const change = cashVal - total;
+          const changeEl = document.getElementById("cash-change");
+          if (cashVal === 0) {
+            changeEl.textContent = "Rp 0";
+            changeEl.className = "text-sm font-extrabold text-slate-500";
+          } else if (change < 0) {
+            changeEl.textContent = `Kurang ${formatRupiah(Math.abs(change))}`;
+            changeEl.className = "text-sm font-extrabold text-rose-600";
+          } else {
+            changeEl.textContent = formatRupiah(change);
+            changeEl.className = "text-sm font-extrabold text-emerald-600";
+          }
+        }
+      }
+
+      function setExactCash() {
+        const subtotal = calculateCartSubtotal();
+        const total = Math.max(0, subtotal - getDiscountAmount(subtotal));
+        document.getElementById("cash-received").value = total;
+        recalculateCart();
+      }
+
+      function setCashAmount(amount) {
+        document.getElementById("cash-received").value = amount;
+        recalculateCart();
+      }
+
+      function completeCheckout() {
+        if (cart.length === 0) return;
+
+        const subtotal = calculateCartSubtotal();
+        const discount = getDiscountAmount(subtotal);
+        const total = Math.max(0, subtotal - discount);
+        const paymentMethod = document.querySelector(
+          'input[name="payment-method"]:checked',
+        ).value;
+
+        let cashReceived = total;
+        let change = 0;
+
+        if (paymentMethod === "Tunai") {
+          const inputCash = parseFloat(
+            document.getElementById("cash-received").value,
+          );
+          if (!isNaN(inputCash) && inputCash > 0) {
+            if (inputCash < total) {
+              showToast(
+                "Uang tunai yang diterima kurang dari total bayar!",
+                "error",
+              );
+              return;
+            }
+            cashReceived = inputCash;
+            change = cashReceived - total;
+          }
+        }
+
+        // Validasi stok per shade & susun item transaksi
+        let totalCost = 0;
+        const soldItems = [];
+
+        for (const cItem of cart) {
+          const prod = products.find((p) => p.id === cItem.productId);
+          const shade = prod
+            ? (prod.shades || []).find((s) => s.id === cItem.shadeId)
+            : null;
+          if (!prod || !shade || shade.stock < cItem.qty) {
+            showToast(
+              `Stok ${prod ? getProductFullName(prod) : "produk"} (${shade ? shade.name : ""}) tidak mencukupi!`,
+              "error",
+            );
+            return;
+          }
+          soldItems.push({
+            productId: prod.id,
+            shadeId: shade.id,
+            name: getProductFullName(prod),
+            shadeName: shade.name,
+            qty: cItem.qty,
+            cost: prod.cost || 0,
+            price: prod.price,
+          });
+          totalCost += (prod.cost || 0) * cItem.qty;
+        }
+
+        // Kurangi stok per shade
+        for (const sItem of soldItems) {
+          const prod = products.find((p) => p.id === sItem.productId);
+          const shade = prod
+            ? (prod.shades || []).find((s) => s.id === sItem.shadeId)
+            : null;
+          if (shade) shade.stock -= sItem.qty;
+        }
+
+        const profit = total - totalCost;
+        const saleRecord = {
+          id: "INV-" + String(Date.now()).slice(-6),
+          timestamp: new Date().toISOString(),
+          items: soldItems,
+          subtotal,
+          discount,
+          total,
+          profit,
+          paymentMethod,
+          cashReceived,
+          change,
+        };
+
+        sales.unshift(saleRecord);
+        cart = [];
+        saveToStorage();
+
+        closeModal("modal-cart");
+        renderAll();
+        openReceiptModal(saleRecord);
+      }
+
+      // ========================================================
+      // LOGIKA STRUK DIGITAL & WHATSAPP SHARE
+      // ========================================================
+      function openReceiptModal(sale) {
+        const dateObj = new Date(sale.timestamp);
+        const dateStr = dateObj.toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        const timeStr = dateObj.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const itemsHtml = sale.items
+          .map((i) => {
+            const sLabel = i.shadeName || i.variant || "";
+            return `
+                    <div class="flex justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">${escapeHtml(i.name)}${sLabel && sLabel !== "Standard" ? ` - ${escapeHtml(sLabel)}` : ""}</p>
+                            <p class="text-[11px] text-slate-500">${i.qty} x ${formatRupiah(i.price)}</p>
+                        </div>
+                        <span class="font-bold text-slate-800 shrink-0">${formatRupiah(i.qty * i.price)}</span>
+                    </div>
+                `;
+          })
+          .join("");
+
+        document.getElementById("receipt-content").innerHTML = `
+                <div class="text-center border-b border-dashed border-slate-300 pb-2.5">
+                    <p class="font-extrabold text-sm text-slate-900 uppercase">${escapeHtml(storeName)}</p>
+                    <p class="text-[11px] text-slate-500">${sale.id} • ${dateStr} ${timeStr}</p>
+                </div>
+                <div class="space-y-2 py-1">
+                    ${itemsHtml}
+                </div>
+                <div class="border-t border-dashed border-slate-300 pt-2.5 space-y-1">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>${formatRupiah(sale.subtotal)}</span>
+                    </div>
+                    ${
+                      sale.discount > 0
+                        ? `
+                    <div class="flex justify-between text-rose-600">
+                        <span>Diskon</span>
+                        <span>-${formatRupiah(sale.discount)}</span>
+                    </div>`
+                        : ""
+                    }
+                    <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1">
+                        <span>TOTAL</span>
+                        <span>${formatRupiah(sale.total)}</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+                        <span>Metode Bayar</span>
+                        <span class="font-bold">${escapeHtml(sale.paymentMethod)}</span>
+                    </div>
+                    ${
+                      sale.paymentMethod === "Tunai"
+                        ? `
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>Tunai / Kembali</span>
+                        <span>${formatRupiah(sale.cashReceived)} / ${formatRupiah(sale.change)}</span>
+                    </div>`
+                        : ""
+                    }
+                </div>
+                <div class="text-center border-t border-dashed border-slate-300 pt-2.5 text-[11px] text-slate-500">
+                    Terima kasih telah berbelanja! ✨
+                </div>
+            `;
+
+        // Susun Teks Polos untuk Copy & WhatsApp
+        const lines = [
+          `*${storeName.toUpperCase()}*`,
+          `No: ${sale.id} | ${dateStr} ${timeStr}`,
+          `--------------------------------`,
+          ...sale.items.map((i) => {
+            const sLabel = i.shadeName || i.variant || "";
+            const fullTitle =
+              sLabel && sLabel !== "Standard"
+                ? `${i.name} - ${sLabel}`
+                : i.name;
+            return `${fullTitle}\n  ${i.qty} x ${formatRupiah(i.price)} = ${formatRupiah(i.qty * i.price)}`;
+          }),
+          `--------------------------------`,
+          `Subtotal : ${formatRupiah(sale.subtotal)}`,
+          ...(sale.discount > 0
+            ? [`Diskon   : -${formatRupiah(sale.discount)}`]
+            : []),
+          `*TOTAL    : ${formatRupiah(sale.total)}*`,
+          `Bayar    : ${sale.paymentMethod}`,
+          ...(sale.paymentMethod === "Tunai"
+            ? [`Kembali  : ${formatRupiah(sale.change)}`]
+            : []),
+          `--------------------------------`,
+          `Terima kasih sudah berbelanja!`,
+        ];
+        currentReceiptText = lines.join("\n");
+
+        document.getElementById("modal-receipt").classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      function copyReceiptText() {
+        if (!currentReceiptText) return;
+        const textarea = document.createElement("textarea");
+        textarea.value = currentReceiptText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast("Struk berhasil disalin ke clipboard!", "success");
+        } catch (err) {
+          showToast("Gagal menyalin struk", "error");
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function shareReceiptWhatsApp() {
+        if (!currentReceiptText) return;
+        const url = `https://wa.me/?text=${encodeURIComponent(currentReceiptText)}`;
+        window.open(url, "_blank");
+      }
+
+      // ========================================================
+      // LOGIKA TAB 2: KATALOG PRODUK, MULTI-SHADE & RESTOCK
+      // ========================================================
+      function hasLowShade(p) {
+        return (p.shades || []).some((s) => s.stock <= 3);
+      }
+
+      function toggleCatalogLowFilter() {
+        catOnlyLow = !catOnlyLow;
+        const btn = document.getElementById("cat-low-filter");
+        if (catOnlyLow) {
+          btn.className =
+            "px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shadow-xs transition";
+        } else {
+          btn.className =
+            "px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition";
+        }
+        renderCatalog();
+      }
+
+      function renderCatalog() {
+        const container = document.getElementById("catalog-list");
+        const lowCount = products.filter((p) => hasLowShade(p)).length;
+        document.getElementById("cat-low-count").textContent = lowCount;
+        document
+          .getElementById("nav-low-dot")
+          .classList.toggle("hidden", lowCount === 0);
+
+        const filtered = products.filter((p) => {
+          if (catOnlyLow && !hasLowShade(p)) return false;
+          if (catSearch) {
+            const mName = getProductFullName(p)
+              .toLowerCase()
+              .includes(catSearch);
+            const mShade = (p.shades || []).some((s) =>
+              s.name.toLowerCase().includes(catSearch),
+            );
+            const mCat = p.category.toLowerCase().includes(catSearch);
+            if (!mName && !mShade && !mCat) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200/70 rounded-3xl p-8 text-center">
+                        <p class="text-sm font-bold text-slate-700">Tidak ada produk di katalog</p>
+                        <p class="text-xs text-slate-500 mt-1">Tambahkan produk kosmetik baru dengan tombol di atas.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((p) => {
+            const shades = p.shades || [];
+            const totalStock = getProductTotalStock(p);
+            const isLow = hasLowShade(p);
+            const margin = p.price - (p.cost || 0);
+
+            // Chip/pill ringkasan tiap shade beserta swatch warna dan tombol restock +1 cepat
+            const shadeChipsHtml = shades
+              .map((s) => {
+                const sOut = s.stock <= 0;
+                const sLow = s.stock > 0 && s.stock <= 3;
+                const pillClass = sOut
+                  ? "bg-rose-50 border-rose-200 text-rose-700"
+                  : sLow
+                    ? "bg-amber-50 border-amber-200 text-amber-800"
+                    : "bg-slate-50 border-slate-200/80 text-slate-700";
+
+                return `
+                        <div class="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-xl border text-[11px] ${pillClass}">
+                            <span class="w-2.5 h-2.5 rounded-full border border-white shadow-2xs shrink-0" style="background:${escapeHtml(s.color || "#f43f5e")}"></span>
+                            <span class="font-semibold max-w-[115px] truncate">${escapeHtml(s.name)}</span>
+                            <span class="font-extrabold px-1 rounded ${sOut ? "bg-rose-200/70 text-rose-800" : sLow ? "bg-amber-200/70 text-amber-900" : "bg-white text-slate-800"}">${s.stock}</span>
+                            <button onclick="quickRestockShade('${p.id}', '${s.id}', 1)" class="w-5 h-5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center font-bold active:scale-90 transition" title="Tambah +1 stok shade ini">
+                                +
+                            </button>
+                        </div>
+                    `;
+              })
+              .join("");
+
+            return `
+                    <div class="bg-white rounded-2xl p-3.5 border ${isLow ? "border-amber-300 bg-amber-50/10" : "border-slate-200/80"} shadow-2xs">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-600">${escapeHtml(p.category)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">${shades.length} Shade</span>
+                                    ${isLow ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Cek Stok</span>` : ""}
+                                </div>
+                                ${p.brand ? `<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(p.brand)}</p>` : ""}
+                                <h3 class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(p.name)}</h3>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openProductModal('${p.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-bold transition" title="Edit Produk & Shade">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button onclick="confirmDeleteProduct('${p.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Produk">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2 rounded-xl text-[11px] mb-2.5">
+                            <div>
+                                <span class="text-slate-400 block">Modal</span>
+                                <span class="font-semibold text-slate-700">${formatRupiah(p.cost || 0)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Harga Jual</span>
+                                <span class="font-bold text-rose-600">${formatRupiah(p.price)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Profit/pcs</span>
+                                <span class="font-bold text-emerald-600">+${formatRupiah(margin)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Chip Shade & Stok -->
+                        <div class="mb-2.5">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Stok per Shade (Ketuk + untuk restock):</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${shadeChipsHtml}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-xs text-slate-500">Total Semua Shade:</span>
+                                <span class="text-sm font-extrabold ${totalStock <= 3 ? "text-amber-600" : "text-slate-800"}">${totalStock}</span>
+                                <span class="text-xs text-slate-400">pcs</span>
+                            </div>
+                            <button onclick="openProductModal('${p.id}')" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                <span>Atur / Tambah Shade</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      function quickRestockShade(productId, shadeId, amount) {
+        const prod = products.find((p) => p.id === productId);
+        if (!prod) return;
+        const shade = (prod.shades || []).find((s) => s.id === shadeId);
+        if (!shade) return;
+
+        shade.stock += amount;
+        saveToStorage();
+        renderAll();
+        showToast(`+${amount} pcs ${prod.name} (${shade.name})`, "success");
+      }
+
+      // ========================================================
+      // MULTI-SHADE BUILDER DI MODAL TAMBAH & EDIT PRODUK
+      // ========================================================
+      function openProductModal(productId = null) {
+        const form = document.getElementById("product-form");
+        form.reset();
+        const container = document.getElementById("shade-rows-container");
+        container.innerHTML = "";
+
+        if (productId) {
+          const p = products.find((item) => item.id === productId);
+          if (!p) return;
+          document.getElementById("modal-product-title").textContent =
+            "Edit Produk & Shade";
+          document.getElementById("prod-id").value = p.id;
+          document.getElementById("prod-name").value = p.name;
+          document.getElementById("prod-brand").value = p.brand || "";
+          document.getElementById("prod-category").value = p.category;
+          document.getElementById("prod-cost").value = p.cost || 0;
+          document.getElementById("prod-price").value = p.price;
+
+          const shades =
+            p.shades && p.shades.length > 0
+              ? p.shades
+              : [
+                  {
+                    id: "shd-" + Date.now(),
+                    name: "Standard",
+                    color: "#f43f5e",
+                    stock: 0,
+                  },
+                ];
+
+          shades.forEach((s) => addShadeRow(s));
+        } else {
+          document.getElementById("modal-product-title").textContent =
+            "Tambah Produk Kosmetik";
+          document.getElementById("prod-id").value = "";
+          addShadeRow({
+            id: "shd-" + Date.now(),
+            name: "",
+            color: "#d9777f",
+            stock: 10,
+          });
+        }
+
+        updateFormTotalStock();
+        document.getElementById("modal-product").classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      function addShadeRow(shadeData = null) {
+        const container = document.getElementById("shade-rows-container");
+        const rowId =
+          shadeData?.id ||
+          "shd-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+        const defaultColors = [
+          "#d9777f",
+          "#b8324f",
+          "#e08a79",
+          "#cfa074",
+          "#9e473b",
+          "#4a3728",
+        ];
+        const randomColor =
+          defaultColors[container.children.length % defaultColors.length];
+
+        const color = shadeData?.color || randomColor;
+        const name = shadeData?.name || "";
+        const stock = shadeData?.stock !== undefined ? shadeData.stock : 5;
+
+        const row = document.createElement("div");
+        row.className =
+          "shade-row flex items-center gap-2 bg-white p-2 rounded-xl border border-rose-200/70 shadow-2xs";
+        row.dataset.shadeId = rowId;
+
+        row.innerHTML = `
+                <input type="color" value="${escapeHtml(color)}" onfocus="lastFocusedShadeColorInput = this" onclick="lastFocusedShadeColorInput = this"
+                    class="shade-color w-8 h-8 rounded-lg border border-slate-200 cursor-pointer shrink-0 p-0.5 bg-transparent" title="Pilih Warna Swatch">
+                <input type="text" value="${escapeHtml(name)}" required placeholder="Nama Shade / Varian (cth: 01 Nude)" 
+                    class="shade-name flex-1 min-w-0 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <div class="w-16 shrink-0">
+                    <input type="number" min="0" value="${stock}" required oninput="updateFormTotalStock()" placeholder="Stok" 
+                        class="shade-stock w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-center text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" title="Stok Shade">
+                </div>
+                <button type="button" onclick="removeShadeRow(this)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0 transition" title="Hapus Shade">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+
+        container.appendChild(row);
+        lastFocusedShadeColorInput = row.querySelector(".shade-color");
+        updateFormTotalStock();
+        lucide.createIcons();
+      }
+
+      function removeShadeRow(btn) {
+        const container = document.getElementById("shade-rows-container");
+        if (container.children.length <= 1) {
+          showToast("Minimal harus ada 1 shade atau varian produk", "error");
+          return;
+        }
+        btn.closest(".shade-row").remove();
+        updateFormTotalStock();
+      }
+
+      function applyPresetColor(hex) {
+        const container = document.getElementById("shade-rows-container");
+        const target =
+          lastFocusedShadeColorInput &&
+          document.body.contains(lastFocusedShadeColorInput)
+            ? lastFocusedShadeColorInput
+            : container.querySelector(".shade-row:last-child .shade-color");
+        if (target) target.value = hex;
+      }
+
+      function updateFormTotalStock() {
+        const inputs = document.querySelectorAll(
+          "#shade-rows-container .shade-stock",
+        );
+        let total = 0;
+        inputs.forEach((inp) => {
+          total += parseInt(inp.value, 10) || 0;
+        });
+        document.getElementById("form-total-stock").textContent = total;
+      }
+
+      function handleSaveProduct(e) {
+        e.preventDefault();
+        const id = document.getElementById("prod-id").value;
+        const name = document.getElementById("prod-name").value.trim();
+        const brand = document.getElementById("prod-brand").value.trim();
+        const category = document.getElementById("prod-category").value;
+        const cost =
+          parseInt(document.getElementById("prod-cost").value, 10) || 0;
+        const price =
+          parseInt(document.getElementById("prod-price").value, 10) || 0;
+
+        const shadeRows = document.querySelectorAll(
+          "#shade-rows-container .shade-row",
+        );
+        const shades = [];
+        shadeRows.forEach((row, idx) => {
+          const sId = row.dataset.shadeId || "shd-" + Date.now() + "-" + idx;
+          const sName =
+            row.querySelector(".shade-name").value.trim() ||
+            `Varian ${idx + 1}`;
+          const sColor = row.querySelector(".shade-color").value || "#f43f5e";
+          const sStock =
+            parseInt(row.querySelector(".shade-stock").value, 10) || 0;
+          shades.push({ id: sId, name: sName, color: sColor, stock: sStock });
+        });
+
+        if (shades.length === 0) {
+          showToast("Tambahkan minimal 1 shade/varian", "error");
+          return;
+        }
+
+        if (id) {
+          const idx = products.findIndex((p) => p.id === id);
+          if (idx !== -1) {
+            products[idx] = {
+              ...products[idx],
+              name,
+              brand,
+              category,
+              cost,
+              price,
+              shades,
+            };
+            showToast("Produk & daftar shade berhasil diperbarui", "success");
+          }
+        } else {
+          products.unshift({
+            id: "prd-" + Date.now(),
+            name,
+            brand,
+            category,
+            cost,
+            price,
+            shades,
+          });
+          showToast("Produk baru ditambahkan ke katalog", "success");
+        }
+
+        saveToStorage();
+        closeModal("modal-product");
+        renderAll();
+      }
+
+      function confirmDeleteProduct(productId) {
+        const p = products.find((item) => item.id === productId);
+        if (!p) return;
+
+        document.getElementById("confirm-title").textContent = "Hapus Produk?";
+        document.getElementById("confirm-message").textContent =
+          `"${getProductFullName(p)}" beserta seluruh shade-nya akan dihapus dari katalog.`;
+        document.getElementById("confirm-yes-btn").onclick = () => {
+          products = products.filter((item) => item.id !== productId);
+          cart = cart.filter((c) => c.productId !== productId);
+          saveToStorage();
+          closeModal("modal-confirm");
+          renderAll();
+          showToast("Produk dihapus dari katalog", "info");
+        };
+        document.getElementById("modal-confirm").classList.remove("hidden");
+      }
+
+      // ========================================================
+      // LOGIKA TAB 3: LAPORAN PENJUALAN & BEST SELLER
+      // ========================================================
+      function setReportPeriod(period) {
+        reportPeriod = period;
+        const btnToday = document.getElementById("period-today");
+        const btnAll = document.getElementById("period-all");
+
+        if (period === "today") {
+          btnToday.className =
+            "px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-xs transition";
+          btnAll.className =
+            "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 transition";
+        } else {
+          btnAll.className =
+            "px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-xs transition";
+          btnToday.className =
+            "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 transition";
+        }
+        renderReports();
+      }
+
+      function getFilteredSales() {
+        if (reportPeriod === "all") return sales;
+        const todayStr = new Date().toDateString();
+        return sales.filter(
+          (s) => new Date(s.timestamp).toDateString() === todayStr,
+        );
+      }
+
+      function renderReports() {
+        const filtered = getFilteredSales();
+
+        const totalRevenue = filtered.reduce((sum, s) => sum + s.total, 0);
+        const totalProfit = filtered.reduce(
+          (sum, s) => sum + (s.profit || 0),
+          0,
+        );
+        const totalItemsSold = filtered.reduce(
+          (sum, s) => sum + s.items.reduce((q, i) => q + i.qty, 0),
+          0,
+        );
+
+        document.getElementById("rep-revenue").textContent =
+          formatRupiah(totalRevenue);
+        document.getElementById("rep-profit").textContent =
+          formatRupiah(totalProfit);
+        document.getElementById("rep-items-sold").textContent =
+          `${totalItemsSold} pcs`;
+        document.getElementById("rep-tx-count").textContent =
+          `${filtered.length} struk`;
+        // Hitung Best Seller (per Produk + Shade)
+        const productMap = {};
+        filtered.forEach((sale) => {
+          sale.items.forEach((item) => {
+            const sLabel = item.shadeName || item.variant || "";
+            const key =
+              item.name +
+              (sLabel && sLabel !== "Standard" ? ` - ${sLabel}` : "");
+            if (!productMap[key]) {
+              productMap[key] = {
+                name: item.name,
+                shadeName: sLabel,
+                qty: 0,
+                revenue: 0,
+              };
+            }
+            productMap[key].qty += item.qty;
+            productMap[key].revenue += item.qty * item.price;
+          });
+        });
+
+        const bestSellers = Object.values(productMap)
+          .sort((a, b) => b.qty - a.qty)
+          .slice(0, 3);
+        const bsContainer = document.getElementById("best-seller-list");
+
+        if (bestSellers.length === 0) {
+          bsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Belum ada data penjualan pada periode ini.</p>`;
+        } else {
+          bsContainer.innerHTML = bestSellers
+            .map(
+              (bs, idx) => `
+                    <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-rose-100/80">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(bs.name)}</p>
+                                ${bs.shadeName && bs.shadeName !== "Standard" ? `<p class="text-[10px] text-slate-400 truncate">Shade: ${escapeHtml(bs.shadeName)}</p>` : ""}
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-xs font-extrabold text-rose-600">${bs.qty} terjual</span>
+                            <span class="block text-[10px] text-slate-400">${formatRupiah(bs.revenue)}</span>
+                        </div>
+                    </div>
+                `,
+            )
+            .join("");
+        }
+
+        // Render Daftar Riwayat Transaksi
+        const histContainer = document.getElementById("sales-history-list");
+        if (filtered.length === 0) {
+          histContainer.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200/70 rounded-3xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            <i data-lucide="receipt" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Belum Ada Transaksi</p>
+                        <p class="text-xs text-slate-500 mt-1">Catat penjualan pertama Anda di tab Kasir / Jual.</p>
+                    </div>
+                `;
+          lucide.createIcons();
+          return;
+        }
+
+        histContainer.innerHTML = filtered
+          .map((sale) => {
+            const dateObj = new Date(sale.timestamp);
+            const timeStr = dateObj.toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const dateStr = dateObj.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "short",
+            });
+            const summaryText = sale.items
+              .map((i) => {
+                const sLabel = i.shadeName || i.variant || "";
+                return `${i.qty}x ${i.name}${sLabel && sLabel !== "Standard" ? ` (${sLabel})` : ""}`;
+              })
+              .join(", ");
+
+            return `
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div onclick="viewSaleReceipt('${sale.id}')" class="cursor-pointer min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <span class="text-xs font-extrabold text-slate-800">${sale.id}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(sale.paymentMethod)}</span>
+                                    <span class="text-[11px] text-slate-400">• ${dateStr}, ${timeStr}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 truncate">${escapeHtml(summaryText)}</p>
+                            </div>
+                            <button onclick="confirmVoidSale('${sale.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Batalkan & Kembalikan Stok">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div onclick="viewSaleReceipt('${sale.id}')" class="cursor-pointer flex items-center justify-between pt-2 border-t border-slate-100">
+                            <span class="text-[11px] font-semibold text-emerald-600">Profit: +${formatRupiah(sale.profit || 0)}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm font-extrabold text-rose-600">${formatRupiah(sale.total)}</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      function viewSaleReceipt(saleId) {
+        const sale = sales.find((s) => s.id === saleId);
+        if (sale) openReceiptModal(sale);
+      }
+
+      // Batalkan Transaksi & Kembalikan Stok Per Shade
+      function confirmVoidSale(saleId) {
+        const sale = sales.find((s) => s.id === saleId);
+        if (!sale) return;
+
+        document.getElementById("confirm-title").textContent =
+          "Batalkan Transaksi?";
+        document.getElementById("confirm-message").textContent =
+          `Transaksi ${sale.id} (${formatRupiah(sale.total)}) akan dihapus dan stok barang dikembalikan otomatis.`;
+        document.getElementById("confirm-yes-btn").onclick = () => {
+          sale.items.forEach((item) => {
+            const prod = products.find((p) => p.id === item.productId);
+            if (prod && Array.isArray(prod.shades)) {
+              const shade =
+                prod.shades.find((s) => s.id === item.shadeId) ||
+                prod.shades[0];
+              if (shade) shade.stock += item.qty;
+            }
+          });
+          sales = sales.filter((s) => s.id !== saleId);
+          saveToStorage();
+          closeModal("modal-confirm");
+          renderAll();
+          showToast("Transaksi dibatalkan & stok dikembalikan", "info");
+        };
+        document.getElementById("modal-confirm").classList.remove("hidden");
+      }
+
+      // ========================================================
+      // EKSPOR CSV, PENGATURAN & NAVIGASI TAB
+      // ========================================================
+      function exportSalesCSV() {
+        if (sales.length === 0) {
+          showToast("Belum ada data penjualan untuk diekspor", "error");
+          return;
+        }
+
+        const headers = [
+          "No Struk",
+          "Tanggal & Waktu",
+          "Produk & Shade Terjual",
+          "Subtotal (Rp)",
+          "Diskon (Rp)",
+          "Total Bayar (Rp)",
+          "Profit Bersih (Rp)",
+          "Metode Pembayaran",
+        ];
+        const rows = sales.map((s) => {
+          const dt = new Date(s.timestamp).toLocaleString("id-ID");
+          const itemsDesc = s.items
+            .map((i) => {
+              const sLabel = i.shadeName || i.variant || "";
+              return `${i.qty}x ${i.name}${sLabel && sLabel !== "Standard" ? " - " + sLabel : ""}`;
+            })
+            .join("; ");
+          return [
+            `"${s.id}"`,
+            `"${dt}"`,
+            `"${itemsDesc.replace(/"/g, '""')}"`,
+            s.subtotal,
+            s.discount,
+            s.total,
+            s.profit || 0,
+            `"${s.paymentMethod}"`,
+          ].join(",");
+        });
+
+        const csvContent =
+          "data:text/csv;charset=utf-8,\uFEFF" +
+          [headers.join(","), ...rows].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        const today = new Date().toISOString().slice(0, 10);
+        link.setAttribute("href", encodedUri);
+        link.setAttribute(
+          "download",
+          `Laporan_Penjualan_GlowKasir_${today}.csv`,
+        );
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast("Laporan CSV berhasil diunduh", "success");
+      }
+
+      function openSettingsModal() {
+        document.getElementById("setting-store-name").value = storeName;
+        document.getElementById("modal-settings").classList.remove("hidden");
+      }
+
+      function saveStoreName() {
+        const val = document.getElementById("setting-store-name").value.trim();
+        if (val) {
+          storeName = val;
+          const headerTitleEl = document.getElementById("header-store-title");
+          if (headerTitleEl) headerTitleEl.textContent = storeName;
+          saveToStorage();
+          showToast("Nama toko berhasil disimpan", "success");
+        }
+      }
+
+      function confirmAction(type) {
+        closeModal("modal-settings");
+        if (type === "reset") {
+          document.getElementById("confirm-title").textContent =
+            "Muat Katalog Lengkap?";
+          document.getElementById("confirm-message").textContent =
+            "Katalog akan diisi ulang dengan 52 produk kosmetik & perawatan tubuh populer beserta shade dan harga pasarannya.";
+          document.getElementById("confirm-yes-btn").onclick = () => {
+            products = JSON.parse(JSON.stringify(sampleProducts));
+            cart = [];
+            saveToStorage();
+            closeModal("modal-confirm");
+            renderAll();
+            showToast("52 Produk kosmetik berhasil dimuat", "success");
+          };
+        } else if (type === "clear") {
+          document.getElementById("confirm-title").textContent =
+            "Hapus Semua Riwayat?";
+          document.getElementById("confirm-message").textContent =
+            "Seluruh catatan penjualan & omzet akan dihapus permanen.";
+          document.getElementById("confirm-yes-btn").onclick = () => {
+            sales = [];
+            saveToStorage();
+            closeModal("modal-confirm");
+            renderAll();
+            showToast("Riwayat penjualan dikosongkan", "info");
+          };
+        }
+        document.getElementById("modal-confirm").classList.remove("hidden");
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        const tabs = ["pos", "catalog", "reports"];
+        tabs.forEach((t) => {
+          document
+            .getElementById(`tab-${t}`)
+            .classList.toggle("hidden", t !== tab);
+          const navBtn = document.getElementById(`nav-${t}`);
+          if (t === tab) {
+            navBtn.className =
+              "flex flex-col items-center justify-center gap-1 py-1 text-rose-600 transition relative";
+            navBtn.querySelector("span").classList.add("font-bold");
+            navBtn.querySelector("span").classList.remove("font-medium");
+          } else {
+            navBtn.className =
+              "flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-rose-500 transition relative";
+            navBtn.querySelector("span").classList.remove("font-bold");
+            navBtn.querySelector("span").classList.add("font-medium");
+          }
+        });
+
+        updateFloatingCart();
+        if (tab === "reports") renderReports();
+        if (tab === "catalog") renderCatalog();
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      // Helper Format Rupiah & Keamanan XSS
+      function formatRupiah(num) {
+        return "Rp " + Number(num || 0).toLocaleString("id-ID");
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        let bg = "bg-slate-800 text-white";
+        let icon = "info";
+        if (type === "success") {
+          bg = "bg-emerald-600 text-white";
+          icon = "check-circle";
+        }
+        if (type === "error") {
+          bg = "bg-rose-600 text-white";
+          icon = "alert-circle";
+        }
+
+        toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+        toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        lucide.createIcons();
+
+        setTimeout(() => {
+          toast.classList.add("opacity-0", "-translate-y-2");
+          setTimeout(() => toast.remove(), 300);
+        }, 2500);
+      }
+    </script>
+  </body>
+</html>
